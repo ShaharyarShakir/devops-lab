@@ -1,28 +1,60 @@
 services:
-  atlas: &labhost
+  atlas:
     build: ./docker/host
     image: ansible-lab-host:local
     hostname: atlas
-    environment: { LAB_HOSTNAME: atlas }
-    volumes: ["./.lab/ssh/id_ed25519.pub:/run/lab/id_ed25519.pub:ro"]
-    ports: ["127.0.0.1:2226:22"]
-    networks: [lab]
+    environment:
+      LAB_HOSTNAME: atlas
+    volumes:
+      - ./.lab/ssh/id_ed25519.pub:/run/lab/id_ed25519.pub:ro
+    ports:
+      - "127.0.0.1:2226:22"
+    networks:
+      - lab
     restart: unless-stopped
+
   beacon:
-    <<: *labhost
+    build: ./docker/host
+    image: ansible-lab-host:local
     hostname: beacon
-    environment: { LAB_HOSTNAME: beacon }
-    ports: ["127.0.0.1:2227:22"]
+    environment:
+      LAB_HOSTNAME: beacon
+    volumes:
+      - ./.lab/ssh/id_ed25519.pub:/run/lab/id_ed25519.pub:ro
+    ports:
+      - "127.0.0.1:2227:22"
+    networks:
+      - lab
+    restart: unless-stopped
+
   ledger:
-    <<: *labhost
+    build: ./docker/host
+    image: ansible-lab-host:local
     hostname: ledger
-    environment: { LAB_HOSTNAME: ledger }
-    ports: ["127.0.0.1:2228:22"]
+    environment:
+      LAB_HOSTNAME: ledger
+    volumes:
+      - ./.lab/ssh/id_ed25519.pub:/run/lab/id_ed25519.pub:ro
+    ports:
+      - "127.0.0.1:2228:22"
+    networks:
+      - lab
+    restart: unless-stopped
+
   vaultbox:
-    <<: *labhost
+    build: ./docker/host
+    image: ansible-lab-host:local
     hostname: vaultbox
-    environment: { LAB_HOSTNAME: vaultbox }
-    ports: ["127.0.0.1:2229:22"]
+    environment:
+      LAB_HOSTNAME: vaultbox
+    volumes:
+      - ./.lab/ssh/id_ed25519.pub:/run/lab/id_ed25519.pub:ro
+    ports:
+      - "127.0.0.1:2229:22"
+    networks:
+      - lab
+    restart: unless-stopped
+
   forge:
     build: ./docker/ansible
     image: ansible-lab-forge:local
@@ -30,8 +62,26 @@ services:
     volumes:
       - .:/workspace
       - ./.lab/ssh/id_ed25519:/run/lab/id_ed25519:ro
-    networks: [lab]
+    networks:
+      - lab
     entrypoint: ["ansible"]
+
+  control:
+    build: ./docker/control
+    image: localhost/ansible-lab-control:local
+    hostname: control
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+      - ./.lab/ssh/id_ed25519:/tmp/lab-id_ed25519:ro
+      - ./.lab/ssh/control_ed25519.pub:/run/lab/control_authorized_key.pub:ro
+    ports:
+      - "127.0.0.1:2225:22"
+    networks:
+      - lab
+    restart: unless-stopped
+    entrypoint: ["/usr/local/bin/control-entrypoint"]
+
 networks:
   lab:
     name: ansible-lab

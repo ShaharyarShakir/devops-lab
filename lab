@@ -1,78 +1,232 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
+
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
+
 SSH_DIR="$ROOT/.lab/ssh"
 PRIVATE_KEY="$SSH_DIR/id_ed25519"
 PUBLIC_KEY="$PRIVATE_KEY.pub"
 COMPOSE=(podman-compose -f compose.yml)
+INVENTORY="inventory/lab/hosts.yml"
 
-fail() { printf 'error: %s\n' "$*" >&2; exit 1; }
-check() {
-  command -v podman >/dev/null || fail 'podman is required'
-  command -v podman-compose >/dev/null || fail 'podman-compose missing; on NixOS run: nix shell nixpkgs#podman-compose'
+fail() {
+  printf 'error: %s\n' "$*" >&2
+  exit 1
 }
+
+check() {
+  command -v podman >/dev/null 2>&1 ||
+    fail 'podman is required'
+
+  command -v podman-compose >/dev/null 2>&1 ||
+    fail 'podman-compose missing; on NixOS run: nix shell nixpkgs#podman-compose'
+}
+
 keygen() {
-  mkdir -p "$SSH_DIR"; chmod 700 "$SSH_DIR"
+  mkdir -p "$SSH_DIR"
+  chmod 700 "$SSH_DIR"
+
   if [[ ! -s "$PRIVATE_KEY" || ! -s "$PUBLIC_KEY" ]]; then
     rm -f "$PRIVATE_KEY" "$PUBLIC_KEY"
     ssh-keygen -q -t ed25519 -N '' -C ansible-lab -f "$PRIVATE_KEY"
   fi
-  chmod 600 "$PRIVATE_KEY"; chmod 644 "$PUBLIC_KEY"
+
+  chmod 600 "$PRIVATE_KEY"
+  chmod 644 "$PUBLIC_KEY"
 }
-forge() { check; keygen; "${COMPOSE[@]}" run --rm --no-deps forge "$@"; }
+
+# Run a specified executable inside the one-shot forge container.
+# This overrides the image's default ENTRYPOINT ("ansible").
+run_forge_tool() {
+  local tool="$1"
+  shift
+
+  check
+  keygen
+
+  "${COMPOSE[@]}" run --rm --no-deps \
+    --entrypoint "$tool" forge "$@"
+}
+
 usage() {
   cat <<'HELP'
-Usage: ./lab COMMAND
-  doctor                 Check prerequisites
-  up                     Build images and start the four lab hosts
-  status                 Show containers
-  ping                   Ansible ping all lab hosts
-  facts                  Gather host facts
-  play PLAYBOOK [ARGS]   Run an Ansible playbook
-  ansible ARGS...        Run an Ansible CLI command
-  inventory              Show inventory graph
-  shell HOST             SSH to atlas, beacon, ledger, or vaultbox
-  down                   Stop/remove containers and network
-  reset                  Tear down lab and regenerate its SSH key next time
-  version                Print lab version
+Usage: ./lab COMMAND [ARGS...]
+
+Lab lifecycle:
+  doctor                    Check prerequisites
+  up                        Build and start the four managed hosts
+  status                    Show container status
+  down                      Stop and remove lab containers
+  reset                     Tear down lab and remove SSH keys
+  version                   Print the lab version
+
+Convenience commands:
+  ping [ARGS...]            Ping all managed hosts
+  facts [ARGS...]           Gather host facts
+  play PLAYBOOK [ARGS...]   Run an Ansible playbook
+  inventory [ARGS...]       Show the inventory graph
+  shell HOST                SSH into a managed host
+
+Ansible CLI passthrough:
+  ansible ARGS...            Run ansible
+  ansible-playbook ARGS...   Run ansible-playbook
+  ansible-inventory ARGS...  Run ansible-inventory
+  ansible-vault ARGS...      Run ansible-vault
+  ansible-doc ARGS...        Run ansible-doc
+  ansible-galaxy ARGS...     Run ansible-galaxy
+  ansible-config ARGS...     Run ansible-config
+  ansible-console ARGS...    Run ansible-console
+  ansible-pull ARGS...       Run ansible-pull
+  ansible-test ARGS...       Run ansible-test
+  lint [ARGS...]             Run ansible-lint
+  exec COMMAND [ARGS...]    Run an arbitrary command in forge
+
+Examples:
+  ./lab ping
+  ./lab facts
+  ./lab play playbooks/10_baseline.yml
+  ./lab ansible web -m ansible.builtin.command -a uptime
+  ./lab ansible-playbook playbooks/10_baseline.yml
+  ./lab ansible-inventory --graph
+  ./lab ansible-vault encrypt group_vars/secret.yml
+  ./lab ansible-doc ansible.builtin.copy
+  ./lab ansible-galaxy collection list
+  ./lab lint
 HELP
 }
-cmd="${1:-help}"; if (($#)); then shift; fi
+
+cmd="${1:-help}"
+if (($#)); then
+  shift
+fi
+
 case "$cmd" in
   doctor)
-    printf 'OS: '; if [[ -r /etc/os-release ]]; then . /etc/os-release; echo "${PRETTY_NAME:-Linux}"; else echo Linux; fi
-    for tool in podman podman-compose ssh ssh-keygen; do command -v "$tool" || true; done
+    printf 'OS: '
+    if [[ -r /etc/os-release ]]; then
+      . /etc/os-release
+      echo "${PRETTY_NAME:-Linux}"
+    else
+      echo Linux
+    fi
+
+    for tool in podman podman-compose ssh ssh-keygen; do
+      command -v "$tool" || true
+    done
+
     podman info --format 'Rootless={{.Host.Security.Rootless}}' 2>/dev/null || true
     check
     ;;
+
   up)
-    check; keygen
+    check
+    keygen
     "${COMPOSE[@]}" up -d --build atlas beacon ledger vaultbox
-    "$ROOT/lab" status
+    "${COMPOSE[@]}" ps
     ;;
-  status) check; "${COMPOSE[@]}" ps ;;
-  ping) forge -i inventory/lab/hosts.yml -m ansible.builtin.ping all ;;
-  facts) forge -i inventory/lab/hosts.yml -m ansible.builtin.setup all ;;
+
+  status)
+    check
+    "${COMPOSE[@]}" ps
+    ;;
+
+  ping)
+    run_forge_tool ansible \
+      -i "$INVENTORY" \
+      -m ansible.builtin.ping \
+      all "$@"
+    ;;
+
+  facts)
+    run_forge_tool ansible-playbook \
+      -i "$INVENTORY" \
+      playbooks/01_facts.yml "$@"
+    ;;
+
   play)
-    (($#)) || fail 'usage: ./lab play PLAYBOOK [ARGS...]'
-    playbook="$1"; shift; [[ -f "$playbook" ]] || fail "playbook not found: $playbook"
-    check; keygen
-    "${COMPOSE[@]}" run --rm --no-deps --entrypoint ansible-playbook forge -i inventory/lab/hosts.yml "$playbook" "$@"
+    (($# > 0)) || fail 'usage: ./lab play PLAYBOOK [ARGS...]'
+
+    playbook="$1"
+    shift
+
+    [[ -f "$playbook" ]] || fail "playbook not found: $playbook"
+
+    run_forge_tool ansible-playbook \
+      -i "$INVENTORY" \
+      "$playbook" "$@"
     ;;
-  ansible) forge -i inventory/lab/hosts.yml "$@" ;;
+
+  # Generic pass-through for all Ansible executables.
+  # Examples include ansible, ansible-vault, ansible-doc,
+  # ansible-inventory, ansible-galaxy, and ansible-playbook.
+  ansible*)
+    run_forge_tool "$cmd" "$@"
+    ;;
+
   inventory)
-    check; keygen
-    "${COMPOSE[@]}" run --rm --no-deps --entrypoint ansible-inventory forge -i inventory/lab/hosts.yml --graph
+    run_forge_tool ansible-inventory \
+      -i "$INVENTORY" \
+      --graph "$@"
     ;;
+
+  lint)
+    run_forge_tool ansible-lint "$@"
+    ;;
+
   shell)
-    host="${1:-}"; case "$host" in atlas) port=2226;; beacon) port=2227;; ledger) port=2228;; vaultbox) port=2229;; *) fail 'usage: ./lab shell {atlas|beacon|ledger|vaultbox}';; esac
-    [[ -s "$PRIVATE_KEY" ]] || fail 'SSH key missing; run ./lab up first'
-    exec ssh -i "$PRIVATE_KEY" -p "$port" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "learner@127.0.0.1"
+    host="${1:-}"
+
+    case "$host" in
+      atlas)    port=2226 ;;
+      beacon)   port=2227 ;;
+      ledger)   port=2228 ;;
+      vaultbox) port=2229 ;;
+      *) fail 'usage: ./lab shell {atlas|beacon|ledger|vaultbox}' ;;
+    esac
+
+    [[ -s "$PRIVATE_KEY" ]] ||
+      fail 'SSH key missing; run ./lab up first'
+
+    exec ssh \
+      -i "$PRIVATE_KEY" \
+      -p "$port" \
+      -o StrictHostKeyChecking=no \
+      -o UserKnownHostsFile=/dev/null \
+      "learner@127.0.0.1"
     ;;
-  down) check; "${COMPOSE[@]}" down ;;
-  reset) check; "${COMPOSE[@]}" down --remove-orphans; rm -f "$PRIVATE_KEY" "$PUBLIC_KEY"; echo 'Lab reset.' ;;
-  version) echo 0.1.0 ;;
-  help|-h|--help) usage ;;
-  *) usage >&2; fail "unknown command: $cmd" ;;
+
+  exec)
+    (($# > 0)) || fail 'usage: ./lab exec COMMAND [ARGS...]'
+    run_forge_tool "$@"
+    ;;
+
+  down)
+    check
+    "${COMPOSE[@]}" down
+    ;;
+
+  reset)
+    check
+    "${COMPOSE[@]}" down --remove-orphans
+    rm -f "$PRIVATE_KEY" "$PUBLIC_KEY"
+    echo 'Lab reset. Run ./lab up to recreate the lab SSH key and start the hosts.'
+    ;;
+
+  version)
+    if [[ -f VERSION ]]; then
+      head -n 1 VERSION
+    else
+      echo 'unknown (no VERSION file)'
+    fi
+    ;;
+
+  help|-h|--help)
+    usage
+    ;;
+
+  *)
+    usage >&2
+    fail "unknown command: $cmd"
+    ;;
 esac
