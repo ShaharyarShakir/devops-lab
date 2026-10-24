@@ -1,7 +1,12 @@
 ---
 - name: Gather Linux host facts
-  hosts: all
+  hosts: linux
+  gather_facts: true
+
   tasks:
     - name: Show host identity
       ansible.builtin.debug:
-        msg: "{{ inventory_hostname }} is running {{ ansible_distribution }} {{ ansible_distribution_version }}"
+        msg: >-
+          {{ inventory_hostname }} is running
+          {{ ansible_facts['distribution'] }}
+          {{ ansible_facts['distribution_version'] }}
