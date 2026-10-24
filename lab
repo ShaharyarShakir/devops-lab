@@ -9,6 +9,8 @@ PRIVATE_KEY="$SSH_DIR/id_ed25519"
 PUBLIC_KEY="$PRIVATE_KEY.pub"
 COMPOSE=(podman-compose -f compose.yml)
 INVENTORY="inventory/lab/hosts.yml"
+PROJECT_PREFIX="ansible-lab_"
+NETWORK_NAME="ansible-lab"
 
 fail() {
   printf 'error: %s\n' "$*" >&2
@@ -20,7 +22,7 @@ check() {
     fail 'podman is required'
 
   command -v podman-compose >/dev/null 2>&1 ||
-    fail 'podman-compose missing; on NixOS run: nix shell nixpkgs#podman-compose'
+    fail 'podman-compose is required'
 }
 
 keygen() {
@@ -36,8 +38,23 @@ keygen() {
   chmod 644 "$PUBLIC_KEY"
 }
 
-# Run a specified executable inside the one-shot forge container.
-# This overrides the image's default ENTRYPOINT ("ansible").
+ensure_studio_password() {
+  local env_file="$ROOT/.env"
+
+  [[ -f "$env_file" ]] ||
+    fail '.env is missing; configure the existing Semaphore variables first'
+
+  if ! grep -q '^STUDIO_PASSWORD=.' "$env_file"; then
+    command -v openssl >/dev/null 2>&1 ||
+      fail 'openssl is required to generate a Studio password'
+
+    printf '\nSTUDIO_PASSWORD=%s\n' "$(openssl rand -hex 24)" >> "$env_file"
+    chmod 600 "$env_file"
+    echo 'Generated STUDIO_PASSWORD in .env. Read it locally to sign in.'
+  fi
+}
+
+# Run a command in the disposable Ansible container.
 run_forge_tool() {
   local tool="$1"
   shift
@@ -49,6 +66,26 @@ run_forge_tool() {
     --entrypoint "$tool" forge "$@"
 }
 
+# Remove only this project's containers, including any leftover
+# one-shot forge container. Do not remove images or named volumes.
+remove_project_containers() {
+  local -a containers=()
+
+  mapfile -t containers < <(
+    podman ps -aq --filter "name=${PROJECT_PREFIX}"
+  )
+
+  if ((${#containers[@]})); then
+    podman rm -f "${containers[@]}"
+  else
+    echo 'No lab containers to remove.'
+  fi
+
+  if podman network exists "$NETWORK_NAME"; then
+    podman network rm "$NETWORK_NAME"
+  fi
+}
+
 usage() {
   cat <<'HELP'
 Usage: ./lab COMMAND [ARGS...]
@@ -56,43 +93,41 @@ Usage: ./lab COMMAND [ARGS...]
 Lab lifecycle:
   doctor                    Check prerequisites
   up                        Build and start the four managed hosts
-  status                    Show container status
-  down                      Stop and remove lab containers
+  studio                    Start the hosts and browser-based VS Code
+  status                    Show Compose service status
+  down                      Remove lab containers and network
   reset                     Tear down lab and remove SSH keys
   version                   Print the lab version
 
 Convenience commands:
   ping [ARGS...]            Ping all managed hosts
-  facts [ARGS...]           Gather host facts
+  facts [ARGS...]            Gather host facts
   play PLAYBOOK [ARGS...]   Run an Ansible playbook
   inventory [ARGS...]       Show the inventory graph
   shell HOST                SSH into a managed host
 
 Ansible CLI passthrough:
-  ansible ARGS...            Run ansible
-  ansible-playbook ARGS...   Run ansible-playbook
-  ansible-inventory ARGS...  Run ansible-inventory
-  ansible-vault ARGS...      Run ansible-vault
-  ansible-doc ARGS...        Run ansible-doc
-  ansible-galaxy ARGS...     Run ansible-galaxy
-  ansible-config ARGS...     Run ansible-config
-  ansible-console ARGS...    Run ansible-console
-  ansible-pull ARGS...       Run ansible-pull
-  ansible-test ARGS...       Run ansible-test
-  lint [ARGS...]             Run ansible-lint
-  exec COMMAND [ARGS...]    Run an arbitrary command in forge
+  ansible ARGS...
+  ansible-playbook ARGS...
+  ansible-inventory ARGS...
+  ansible-vault ARGS...
+  ansible-doc ARGS...
+  ansible-galaxy ARGS...
+  ansible-config ARGS...
+  ansible-console ARGS...
+  ansible-pull ARGS...
+  ansible-test ARGS...
+  lint [ARGS...]
+  exec COMMAND [ARGS...]
 
 Examples:
   ./lab ping
   ./lab facts
   ./lab play playbooks/10_baseline.yml
   ./lab ansible web -m ansible.builtin.command -a uptime
-  ./lab ansible-playbook playbooks/10_baseline.yml
   ./lab ansible-inventory --graph
-  ./lab ansible-vault encrypt group_vars/secret.yml
-  ./lab ansible-doc ansible.builtin.copy
-  ./lab ansible-galaxy collection list
   ./lab lint
+  ./lab studio
 HELP
 }
 
@@ -126,6 +161,18 @@ case "$cmd" in
     "${COMPOSE[@]}" ps
     ;;
 
+  studio)
+    check
+    keygen
+    ensure_studio_password
+    "${COMPOSE[@]}" up -d --build atlas beacon ledger vaultbox studio
+    "${COMPOSE[@]}" ps
+    echo
+    echo 'Studio:    http://127.0.0.1:8443'
+    echo 'Semaphore: http://127.0.0.1:3000 (if running)'
+    echo 'Read STUDIO_PASSWORD from .env locally to sign in.'
+    ;;
+
   status)
     check
     "${COMPOSE[@]}" ps
@@ -157,9 +204,6 @@ case "$cmd" in
       "$playbook" "$@"
     ;;
 
-  # Generic pass-through for all Ansible executables.
-  # Examples include ansible, ansible-vault, ansible-doc,
-  # ansible-inventory, ansible-galaxy, and ansible-playbook.
   ansible*)
     run_forge_tool "$cmd" "$@"
     ;;
@@ -203,14 +247,16 @@ case "$cmd" in
 
   down)
     check
-    "${COMPOSE[@]}" down
+    remove_project_containers
+    echo 'Lab containers and network removed. Named volumes and SSH keys preserved.'
     ;;
 
   reset)
     check
-    "${COMPOSE[@]}" down --remove-orphans
+    remove_project_containers
     rm -f "$PRIVATE_KEY" "$PUBLIC_KEY"
-    echo 'Lab reset. Run ./lab up to recreate the lab SSH key and start the hosts.'
+    echo 'Lab reset. Named volumes are preserved.'
+    echo 'Run ./lab up to recreate the lab SSH key and start the hosts.'
     ;;
 
   version)
