@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+cd "$ROOT"
+SSH_DIR="$ROOT/.lab/ssh"
+PRIVATE_KEY="$SSH_DIR/id_ed25519"
+PUBLIC_KEY="$PRIVATE_KEY.pub"
+COMPOSE=(podman-compose -f compose.yml)
+
+fail() { printf 'error: %s\n' "$*" >&2; exit 1; }
+check() {
+  command -v podman >/dev/null || fail 'podman is required'
+  command -v podman-compose >/dev/null || fail 'podman-compose missing; on NixOS run: nix shell nixpkgs#podman-compose'
+}
+keygen() {
+  mkdir -p "$SSH_DIR"; chmod 700 "$SSH_DIR"
+  if [[ ! -s "$PRIVATE_KEY" || ! -s "$PUBLIC_KEY" ]]; then
+    rm -f "$PRIVATE_KEY" "$PUBLIC_KEY"
+    ssh-keygen -q -t ed25519 -N '' -C ansible-lab -f "$PRIVATE_KEY"
+  fi
+  chmod 600 "$PRIVATE_KEY"; chmod 644 "$PUBLIC_KEY"
+}
+forge() { check; keygen; "${COMPOSE[@]}" run --rm --no-deps forge "$@"; }
+usage() {
+  cat <<'HELP'
+Usage: ./lab COMMAND
+  doctor                 Check prerequisites
+  up                     Build images and start the four lab hosts
+  status                 Show containers
+  ping                   Ansible ping all lab hosts
+  facts                  Gather host facts
+  play PLAYBOOK [ARGS]   Run an Ansible playbook
+  ansible ARGS...        Run an Ansible CLI command
+  inventory              Show inventory graph
+  shell HOST             SSH to atlas, beacon, ledger, or vaultbox
+  down                   Stop/remove containers and network
+  reset                  Tear down lab and regenerate its SSH key next time
+  version                Print lab version
+HELP
+}
+cmd="${1:-help}"; if (($#)); then shift; fi
+case "$cmd" in
+  doctor)
+    printf 'OS: '; if [[ -r /etc/os-release ]]; then . /etc/os-release; echo "${PRETTY_NAME:-Linux}"; else echo Linux; fi
+    for tool in podman podman-compose ssh ssh-keygen; do command -v "$tool" || true; done
+    podman info --format 'Rootless={{.Host.Security.Rootless}}' 2>/dev/null || true
+    check
+    ;;
+  up)
+    check; keygen
+    "${COMPOSE[@]}" up -d --build atlas beacon ledger vaultbox
+    "$ROOT/lab" status
+    ;;
+  status) check; "${COMPOSE[@]}" ps ;;
+  ping) forge -i inventory/lab/hosts.yml -m ansible.builtin.ping all ;;
+  facts) forge -i inventory/lab/hosts.yml -m ansible.builtin.setup all ;;
+  play)
+    (($#)) || fail 'usage: ./lab play PLAYBOOK [ARGS...]'
+    playbook="$1"; shift; [[ -f "$playbook" ]] || fail "playbook not found: $playbook"
+    check; keygen
+    "${COMPOSE[@]}" run --rm --no-deps --entrypoint ansible-playbook forge -i inventory/lab/hosts.yml "$playbook" "$@"
+    ;;
+  ansible) forge -i inventory/lab/hosts.yml "$@" ;;
+  inventory)
+    check; keygen
+    "${COMPOSE[@]}" run --rm --no-deps --entrypoint ansible-inventory forge -i inventory/lab/hosts.yml --graph
+    ;;
+  shell)
+    host="${1:-}"; case "$host" in atlas) port=2226;; beacon) port=2227;; ledger) port=2228;; vaultbox) port=2229;; *) fail 'usage: ./lab shell {atlas|beacon|ledger|vaultbox}';; esac
+    [[ -s "$PRIVATE_KEY" ]] || fail 'SSH key missing; run ./lab up first'
+    exec ssh -i "$PRIVATE_KEY" -p "$port" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "learner@127.0.0.1"
+    ;;
+  down) check; "${COMPOSE[@]}" down ;;
+  reset) check; "${COMPOSE[@]}" down --remove-orphans; rm -f "$PRIVATE_KEY" "$PUBLIC_KEY"; echo 'Lab reset.' ;;
+  version) echo 0.1.0 ;;
+  help|-h|--help) usage ;;
+  *) usage >&2; fail "unknown command: $cmd" ;;
+esac
