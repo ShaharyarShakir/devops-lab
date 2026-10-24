@@ -1,0 +1,36 @@
+---
+- name: Apply baseline configuration
+  hosts: linux
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Ensure baseline utilities are installed
+      ansible.builtin.apt:
+        name:
+          - ca-certificates
+          - curl
+          - git
+          - iproute2
+          - procps
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Ensure lab marker directory exists
+      ansible.builtin.file:
+        path: /etc/ansible-lab
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Record Ansible lab management
+      ansible.builtin.copy:
+        dest: /etc/ansible-lab/managed-by-ansible
+        content: |
+          Managed by Ansible Lab.
+          Host: {{ inventory_hostname }}
+        owner: root
+        group: root
+        mode: "0644"
