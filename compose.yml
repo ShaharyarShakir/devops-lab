@@ -1,0 +1,37 @@
+services:
+  atlas: &labhost
+    build: ./docker/host
+    image: ansible-lab-host:local
+    hostname: atlas
+    environment: { LAB_HOSTNAME: atlas }
+    volumes: ["./.lab/ssh/id_ed25519.pub:/run/lab/id_ed25519.pub:ro"]
+    ports: ["127.0.0.1:2226:22"]
+    networks: [lab]
+    restart: unless-stopped
+  beacon:
+    <<: *labhost
+    hostname: beacon
+    environment: { LAB_HOSTNAME: beacon }
+    ports: ["127.0.0.1:2227:22"]
+  ledger:
+    <<: *labhost
+    hostname: ledger
+    environment: { LAB_HOSTNAME: ledger }
+    ports: ["127.0.0.1:2228:22"]
+  vaultbox:
+    <<: *labhost
+    hostname: vaultbox
+    environment: { LAB_HOSTNAME: vaultbox }
+    ports: ["127.0.0.1:2229:22"]
+  forge:
+    build: ./docker/ansible
+    image: ansible-lab-forge:local
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+      - ./.lab/ssh/id_ed25519:/run/lab/id_ed25519:ro
+    networks: [lab]
+    entrypoint: ["ansible"]
+networks:
+  lab:
+    name: ansible-lab
