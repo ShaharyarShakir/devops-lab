@@ -11,6 +11,9 @@ COMPOSE=(podman-compose -f compose.yml)
 INVENTORY="inventory/lab/hosts.yml"
 PROJECT_PREFIX="ansible-lab_"
 NETWORK_NAME="ansible-lab"
+HOSTS_CONFIG_DIR="$ROOT/.lab/config"
+HOSTS_CONFIG="$HOSTS_CONFIG_DIR/hosts.yml"
+LAB_HOSTS_SH="$ROOT/scripts/lab_hosts.sh"
 
 fail() {
   printf 'error: %s\n' "$*" >&2
@@ -66,6 +69,10 @@ run_forge_tool() {
     --entrypoint "$tool" forge "$@"
 }
 
+run_lab_hosts() {
+  bash "$LAB_HOSTS_SH" "$@"
+}
+
 # Remove only this project's containers, including any leftover
 # one-shot forge container. Do not remove images or named volumes.
 remove_project_containers() {
@@ -92,18 +99,24 @@ Usage: ./lab COMMAND [ARGS...]
 
 Lab lifecycle:
   doctor                    Check prerequisites
-  up                        Build and start the four managed hosts
+  up                        Build and start managed hosts
   studio                    Start the hosts and browser-based VS Code
   status                    Show Compose service status
   down                      Remove lab containers and network
   reset                     Tear down lab and remove SSH keys
   version                   Print the lab version
 
+Host management:
+  hosts                     List all managed hosts
+  add-host NAME [--port PORT] Add a host to the lab
+  remove-host NAME          Remove a host from the lab
+  regenerate-inventory      Regenerate inventories from host configuration
+  inventory [ARGS...]       Show the inventory graph
+
 Convenience commands:
   ping [ARGS...]            Ping all managed hosts
   facts [ARGS...]            Gather host facts
   play PLAYBOOK [ARGS...]   Run an Ansible playbook
-  inventory [ARGS...]       Show the inventory graph
   shell HOST                SSH into a managed host
 
 Ansible CLI passthrough:
@@ -128,6 +141,9 @@ Examples:
   ./lab ansible-inventory --graph
   ./lab lint
   ./lab studio
+  ./lab hosts
+  ./lab add-host foo --port 2230
+  ./lab remove-host foo
 HELP
 }
 
@@ -157,7 +173,18 @@ case "$cmd" in
   up)
     check
     keygen
-    "${COMPOSE[@]}" up -d --build atlas beacon ledger vaultbox
+    # Start all managed hosts from host configuration if possible, fallback to original four
+    if [[ -f "$LAB_HOSTS_SH" ]]; then
+      _hosts=()
+      mapfile -t _hosts < <(bash "$LAB_HOSTS_SH" hosts 2>/dev/null | awk '/^\s*[a-z0-9][a-z0-9-]*\s+port=/{print $1}' | sort || true)
+      if ((${#_hosts[@]})); then
+        "${COMPOSE[@]}" up -d --build "${_hosts[@]}"
+      else
+        "${COMPOSE[@]}" up -d --build atlas beacon ledger vaultbox
+      fi
+    else
+      "${COMPOSE[@]}" up -d --build atlas beacon ledger vaultbox
+    fi
     "${COMPOSE[@]}" ps
     ;;
 
@@ -165,7 +192,17 @@ case "$cmd" in
     check
     keygen
     ensure_studio_password
-    "${COMPOSE[@]}" up -d --build atlas beacon ledger vaultbox studio
+    if [[ -f "$LAB_HOSTS_SH" ]]; then
+      _hosts=()
+      mapfile -t _hosts < <(bash "$LAB_HOSTS_SH" hosts 2>/dev/null | awk '/^\s*[a-z0-9][a-z0-9-]*\s+port=/{print $1}' | sort || true)
+      if ((${#_hosts[@]})); then
+        "${COMPOSE[@]}" up -d --build "${_hosts[@]}" studio
+      else
+        "${COMPOSE[@]}" up -d --build atlas beacon ledger vaultbox studio
+      fi
+    else
+      "${COMPOSE[@]}" up -d --build atlas beacon ledger vaultbox studio
+    fi
     "${COMPOSE[@]}" ps
     echo
     echo 'Studio:    http://127.0.0.1:8443'
@@ -209,25 +246,51 @@ case "$cmd" in
     ;;
 
   inventory)
-    run_forge_tool ansible-inventory \
-      -i "$INVENTORY" \
-      --graph "$@"
+    if [[ -f "$LAB_HOSTS_SH" ]]; then
+      run_lab_hosts inventory "$@"
+    else
+      run_forge_tool ansible-inventory \
+        -i "$INVENTORY" \
+        --graph "$@"
+    fi
     ;;
 
   lint)
     run_forge_tool ansible-lint "$@"
     ;;
 
+  hosts)
+    run_lab_hosts hosts "$@"
+    ;;
+
+  add-host)
+    run_lab_hosts add-host "$@"
+    ;;
+
+  remove-host)
+    run_lab_hosts remove-host "$@"
+    ;;
+
+  regenerate-inventory)
+    run_lab_hosts regenerate-inventory "$@"
+    ;;
+
   shell)
     host="${1:-}"
 
-    case "$host" in
-      atlas)    port=2226 ;;
-      beacon)   port=2227 ;;
-      ledger)   port=2228 ;;
-      vaultbox) port=2229 ;;
-      *) fail 'usage: ./lab shell {atlas|beacon|ledger|vaultbox}' ;;
-    esac
+    port=""
+    if [[ -n "$host" && -f "$LAB_HOSTS_SH" ]]; then
+      port=$(bash "$LAB_HOSTS_SH" hosts 2>/dev/null | awk -v h="$host" '$1==h{for(i=1;i<=NF;i++){if($i ~ /^port=/){sub(/^port=/,"",$i); print $i; exit}}}' || true)
+    fi
+    if [[ -z "$port" ]]; then
+      case "$host" in
+        atlas)    port=2226 ;;
+        beacon)   port=2227 ;;
+        ledger)   port=2228 ;;
+        vaultbox) port=2229 ;;
+        *) fail "usage: ./lab shell HOST (see ./lab hosts)" ;;
+      esac
+    fi
 
     [[ -s "$PRIVATE_KEY" ]] ||
       fail 'SSH key missing; run ./lab up first'
