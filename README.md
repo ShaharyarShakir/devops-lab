@@ -39,3 +39,14 @@ The first `up` creates a dedicated Ed25519 key in `.lab/ssh/`; the private key i
 - Semaphore UI integration using the existing product
 - Optional systemd host mode via a Compose override
 - Future KVM/QEMU + libvirt VM backend
+
+
+## Host management (dynamic)
+
+- `./lab hosts` – list hosts from the persistent configuration
+- `./lab add-host NAME [--port PORT]` – add a host (port allocated if omitted)
+- `./lab remove-host NAME` – remove a host (prompts for confirmation)
+- `./lab regenerate-inventory` – regenerate lab/local/Semaphore inventories from config
+- `./lab inventory` – show inventory graph
+
+Host configuration is stored as the source of truth in `.lab/config/hosts.yml`. Inventories in `inventory/lab/`, `inventory/local/`, and `inventory/semaphore/` are generated from it atomically. The original hosts (`atlas`, `beacon`, `ledger`, `vaultbox`) and their groups/ports are preserved.
