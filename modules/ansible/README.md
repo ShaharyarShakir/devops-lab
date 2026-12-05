@@ -7,6 +7,7 @@ Linux-only disposable Ansible practice environment with four Ubuntu SSH hosts an
 - Linux with Podman
 - `podman-compose`
 - OpenSSH client
+- Go, or Nix with flakes (builds the CLI for `doctor`)
 
 On NixOS, use `nix shell nixpkgs#podman-compose` for a temporary development shell.
 

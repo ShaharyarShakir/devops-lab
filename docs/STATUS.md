@@ -9,6 +9,7 @@ Read at session start; update at the end. Last updated: 2026-12-05.
 - Nested agent rules, decision records, glossary, this file.
 - Claude skills, `.claude/settings.json`, `CONTRIBUTING.md`.
 - Go CLI skeleton and Nix dev shell.
+- `doctor` ported to Go; test gate passed.
 
 ## In progress
 
@@ -16,7 +17,7 @@ Read at session start; update at the end. Last updated: 2026-12-05.
 
 ## Next
 
-1. Port `doctor` to Go, with the Bash `./lab` calling it.
+1. Tier detection in `doctor` (needs the decisions in `docs/specs/tiers.md`), or port the next command.
 2. Tool audit research (separate pass).
 3. v0.1: rest of the Go CLI, `lab watch` + 10 exercises, containers and Terraform/Floci modules, CI.
 
