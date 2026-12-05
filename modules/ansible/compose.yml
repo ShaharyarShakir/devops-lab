@@ -1,6 +1,6 @@
 services:
   atlas:
-    build: ./docker/host
+    build: ../hosts
     image: ansible-lab-host:local
     hostname: atlas
     environment:
@@ -14,7 +14,7 @@ services:
     restart: unless-stopped
 
   beacon:
-    build: ./docker/host
+    build: ../hosts
     image: ansible-lab-host:local
     hostname: beacon
     environment:
@@ -28,7 +28,7 @@ services:
     restart: unless-stopped
 
   ledger:
-    build: ./docker/host
+    build: ../hosts
     image: ansible-lab-host:local
     hostname: ledger
     environment:
@@ -42,7 +42,7 @@ services:
     restart: unless-stopped
 
   vaultbox:
-    build: ./docker/host
+    build: ../hosts
     image: ansible-lab-host:local
     hostname: vaultbox
     environment:
