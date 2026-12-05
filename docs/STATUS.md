@@ -8,6 +8,7 @@ Read at session start; update at the end. Last updated: 2026-12-05.
 - `AGENTS.md`, plan, draft specs, tool audit table.
 - Nested agent rules, decision records, glossary, this file.
 - Claude skills, `.claude/settings.json`, `CONTRIBUTING.md`.
+- Go CLI skeleton and Nix dev shell.
 
 ## In progress
 
@@ -15,8 +16,9 @@ Read at session start; update at the end. Last updated: 2026-12-05.
 
 ## Next
 
-1. Tool audit research (separate pass).
-2. v0.1: Go CLI, `lab watch` + 10 exercises, containers and Terraform/Floci modules, Nix flake, CI.
+1. Port `doctor` to Go, with the Bash `./lab` calling it.
+2. Tool audit research (separate pass).
+3. v0.1: rest of the Go CLI, `lab watch` + 10 exercises, containers and Terraform/Floci modules, CI.
 
 ## Known problems
 
