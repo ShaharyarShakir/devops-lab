@@ -127,14 +127,6 @@ Incident Simulator (`lab oncall`), offline mode (`lab prefetch`), cert tracks, o
 - **v0.1 MVP:** Go CLI (up, down, status, doctor + tiers), Ansible module migrated, `lab watch` + 10 exercises, containers and Terraform/Floci modules, Nix flake, CI.
 - **After v0.1:** `lab-compute` spike (one Firecracker microVM from a Dockerfile image, snapshot + restore), then the Lambda MicroVMs API, then Fargate `RunTask`.
 
-## Documentation still to write
-
-Each on its own branch and PR.
-
-1. `docs/specs-and-tool-audit`: `docs/specs/` (module-contract, exercise-format, lab-yaml, tiers, cli with porting rules, compute-backend; max about 300 lines each) and `docs/TOOL-AUDIT.md` (tool, latest release, license, KEEP/WATCH/REPLACE, alternative; rows start "unverified", filled from a separate research pass).
-2. `docs/nested-agents-adrs-status`: `AGENTS.md` in `exercises/` and `cli/`; `docs/decisions/` ADRs; `docs/STATUS.md`; `docs/GLOSSARY.md`.
-3. `chore/claude-skills-and-settings`: skills `new-module`, `new-exercise`, `port-bash-command`; `.claude/settings.json`; `CONTRIBUTING.md`.
-
 ## Open items
 
 - `TODO(decision)`: project name.

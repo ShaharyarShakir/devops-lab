@@ -96,6 +96,8 @@ Planned: `workspace/` (learner projects).
 | MicroVMs | `docs/specs/compute-backend.md` |
 | Adding or replacing a tool | `docs/TOOL-AUDIT.md` |
 | Terms | `docs/GLOSSARY.md` |
+| Adding a module or exercise, porting a command | the matching `.claude/skills/*/SKILL.md` |
+| Contributing | `CONTRIBUTING.md` |
 
 ## Definition of done
 
