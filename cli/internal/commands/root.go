@@ -1,0 +1,38 @@
+// Package commands defines the lab command tree.
+package commands
+
+import (
+	"fmt"
+
+	"github.com/spf13/cobra"
+)
+
+const helpHint = "run 'lab --help' to see what is available"
+
+// New returns the root command. Add each ported command here.
+func New() *cobra.Command {
+	root := &cobra.Command{
+		Use:   "lab",
+		Short: "Local DevOps lab",
+		Long: "Local DevOps lab.\n\n" +
+			"The Go CLI is being ported from the Bash ./lab one command at a time.\n" +
+			"Use ./lab for everything that is not listed here.",
+		Args: func(_ *cobra.Command, args []string) error {
+			if len(args) > 0 {
+				return fmt.Errorf("unknown command %q; %s", args[0], helpHint)
+			}
+			return nil
+		},
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			return cmd.Help()
+		},
+		// main prints errors once, without the usage text.
+		SilenceErrors:     true,
+		SilenceUsage:      true,
+		CompletionOptions: cobra.CompletionOptions{DisableDefaultCmd: true},
+	}
+	root.SetFlagErrorFunc(func(_ *cobra.Command, err error) error {
+		return fmt.Errorf("%w; %s", err, helpHint)
+	})
+	return root
+}

@@ -1,6 +1,6 @@
 # CLI
 
-The Bash CLI in `modules/ansible/lab` is current. The Go CLI (Cobra + Bubble Tea, in `cli/`) is planned.
+The Bash CLI in `modules/ansible/lab` is current. The Go CLI (Cobra + Bubble Tea, in `cli/`) has a root command only; nothing is ported yet.
 
 ## Existing commands (must keep working)
 
@@ -54,4 +54,8 @@ Behaviour to keep: extra arguments pass through; host names match `^[a-z0-9]([a-
 9. Every error says what went wrong and how to fix it.
 10. No telemetry.
 
-`TODO(decision)`: Go version, module path, minimum supported `podman-compose`, and whether to keep `podman-compose` or call Podman another way.
+## Toolchain
+
+- Go version pinned by `flake.nix` and `flake.lock`; use `nix develop`.
+- Module path `github.com/ShaharyarShakir/devops-lab/cli`. `TODO(decision)`: rename with the project.
+- The Go CLI keeps calling `podman-compose`. `TODO(decision)`: minimum supported version.

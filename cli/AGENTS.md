@@ -1,9 +1,15 @@
 # cli/
 
-The Go CLI (Cobra + Bubble Tea) goes here. No code yet. Project overview: [../AGENTS.md](../AGENTS.md).
+The Go CLI (Cobra; Bubble Tea later). No commands ported yet. Project overview: [../AGENTS.md](../AGENTS.md).
 
 Read [../docs/specs/cli.md](../docs/specs/cli.md) first: command list and porting rules.
 
+Test gate, from the repo root:
+
+    nix develop -c sh -c 'cd cli && test -z "$(gofmt -l .)" && go vet ./... && go test ./...'
+
+- Entry point `cmd/lab/`; commands in `internal/commands/`, registered in `New()`.
+- Return errors; only `main` prints them and exits.
 - Port one command per branch. Keep name, arguments, exit status and file effects.
 - Test current Bash behaviour before porting it.
 - Fix the [known Bash bugs](../modules/ansible/AGENTS.md) here, each with a test.

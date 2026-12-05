@@ -16,13 +16,13 @@ Full plan (labs, tools, architecture, roadmap): [docs/PLANNING.md](docs/PLANNING
 
 ## Current state
 
-A working Podman Ansible lab: four Ubuntu SSH hosts and a Bash `./lab` CLI. The CLI will be ported to Go (Cobra + Bubble Tea) one command at a time. No exercises, tiers or CI yet.
+A working Podman Ansible lab: four Ubuntu SSH hosts and a Bash `./lab` CLI. The CLI is being ported to Go (Cobra + Bubble Tea) one command at a time; `cli/` has only the root command. No exercises, tiers or CI yet.
 
 ## Decisions
 
 - Linux only. NixOS is the primary dev host; also test Ubuntu and Fedora.
 - Podman rootless by default, Docker fallback.
-- Toolchain pinned by a Nix flake (not written yet).
+- Toolchain pinned by the Nix flake: `nix develop`.
 - No telemetry. Disable it in third-party tools.
 - Every YAML format carries `apiVersion`.
 - Prefer maintained, permissively licensed tools.
@@ -71,7 +71,7 @@ A working Podman Ansible lab: four Ubuntu SSH hosts and a Bash `./lab` CLI. The 
 | `lab` | CLI entry point |
 | `modules/ansible/` | The Ansible lab |
 | `modules/hosts/` | Reusable Ubuntu SSH host image |
-| `cli/` | Go CLI (no code yet) |
+| `cli/` | Go CLI |
 | `exercises/` | Learn-mode exercises (none yet) |
 | `docs/` | Plan, specs, decisions, status, glossary, tool audit |
 
