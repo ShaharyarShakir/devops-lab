@@ -1,6 +1,6 @@
 # cli/
 
-The Go CLI (Cobra; Bubble Tea later). No commands ported yet. Project overview: [../AGENTS.md](../AGENTS.md).
+The Go CLI (Cobra; Bubble Tea later). Ported: `doctor`. Project overview: [../AGENTS.md](../AGENTS.md).
 
 Read [../docs/specs/cli.md](../docs/specs/cli.md) first: command list and porting rules.
 
@@ -10,6 +10,8 @@ Test gate, from the repo root:
 
 - Entry point `cmd/lab/`; commands in `internal/commands/`, registered in `New()`.
 - Return errors; only `main` prints them and exits.
+- Logic goes in `internal/<name>/` with the machine passed in, so tests need no real tools.
+- Bash calls a ported command through `run_go` in `modules/ansible/lab`.
 - Port one command per branch. Keep name, arguments, exit status and file effects.
 - Test current Bash behaviour before porting it.
 - Fix the [known Bash bugs](../modules/ansible/AGENTS.md) here, each with a test.
