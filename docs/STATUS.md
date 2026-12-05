@@ -7,6 +7,7 @@ Read at session start; update at the end. Last updated: 2026-12-05.
 - Ansible lab moved to `modules/ansible/`; host image extracted to `modules/hosts/`. Test gate passed before and after.
 - `AGENTS.md`, plan, draft specs, tool audit table.
 - Nested agent rules, decision records, glossary, this file.
+- Claude skills, `.claude/settings.json`, `CONTRIBUTING.md`.
 
 ## In progress
 
@@ -14,14 +15,14 @@ Read at session start; update at the end. Last updated: 2026-12-05.
 
 ## Next
 
-1. `chore/claude-skills-and-settings`: skills `new-module`, `new-exercise`, `port-bash-command`; `.claude/settings.json`; `CONTRIBUTING.md`.
-2. Tool audit research (separate pass).
-3. v0.1: Go CLI, `lab watch` + 10 exercises, containers and Terraform/Floci modules, Nix flake, CI.
+1. Tool audit research (separate pass).
+2. v0.1: Go CLI, `lab watch` + 10 exercises, containers and Terraform/Floci modules, Nix flake, CI.
 
 ## Known problems
 
 - Bash CLI bugs: see [modules/ansible/AGENTS.md](../modules/ansible/AGENTS.md). Fix in the Go port only.
 - No CI.
+- `.claude/settings.json` rules are untested in a live session.
 - `tests/test_hosts_management.sh`, `studio` and Semaphore were not run after the move.
 
 ## Open questions
