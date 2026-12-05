@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Shim: the lab CLI lives in the Ansible module until the Go port replaces it.
+exec "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/modules/ansible/lab" "$@"
