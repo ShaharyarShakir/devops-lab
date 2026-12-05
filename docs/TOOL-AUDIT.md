@@ -1,0 +1,214 @@
+# Tool audit
+
+Maintenance and license status of every tool. Filled from a separate research pass; nothing here is verified yet.
+
+- Verdict: `KEEP`, `WATCH`, `REPLACE`, or `unverified`.
+- `-` means not researched. Listed alternatives are candidates from the plan, not recommendations.
+- Prefer maintained, permissively licensed tools; avoid BUSL, relicensed or abandoned ones.
+- Traefik appears once (Kubernetes); it is also used in Networking.
+
+## Core and existing repo
+
+| Tool | Latest release | License | Verdict | Alternative |
+| --- | --- | --- | --- | --- |
+| Go | - | - | unverified | - |
+| Cobra | - | - | unverified | - |
+| Bubble Tea | - | - | unverified | - |
+| Nix | - | - | unverified | - |
+| podman-compose | - | - | unverified | - |
+| code-server | - | - | unverified | - |
+| Ubuntu base image | - | - | unverified | - |
+
+## 0 Foundations
+
+| Tool | Latest release | License | Verdict | Alternative |
+| --- | --- | --- | --- | --- |
+| Bash | - | - | unverified | - |
+| Git | - | - | unverified | - |
+| tmux | - | - | unverified | - |
+| curl | - | - | unverified | - |
+| dig | - | - | unverified | - |
+| ss | - | - | unverified | - |
+| tcpdump | - | - | unverified | - |
+| systemd | - | - | unverified | - |
+
+## 1 Config management
+
+| Tool | Latest release | License | Verdict | Alternative |
+| --- | --- | --- | --- | --- |
+| Ansible | - | - | unverified | - |
+| ansible-lint | - | - | unverified | - |
+| Molecule | - | - | unverified | - |
+| Semaphore UI | - | - | unverified | - |
+
+## 2 Containers
+
+| Tool | Latest release | License | Verdict | Alternative |
+| --- | --- | --- | --- | --- |
+| Podman | - | - | unverified | - |
+| Docker | - | - | unverified | - |
+| Buildah | - | - | unverified | - |
+| Compose | - | - | unverified | - |
+| local registry | - | - | unverified | - |
+| Dive | - | - | unverified | - |
+
+## 3 CI/CD
+
+| Tool | Latest release | License | Verdict | Alternative |
+| --- | --- | --- | --- | --- |
+| Gitea | - | - | unverified | - |
+| Forgejo | - | - | unverified | - |
+| Actions runner | - | - | unverified | - |
+| act | - | - | unverified | - |
+| gitlab-ci-local | - | - | unverified | - |
+| Jenkins | - | - | unverified | - |
+
+## 4 IaC
+
+| Tool | Latest release | License | Verdict | Alternative |
+| --- | --- | --- | --- | --- |
+| Terraform | - | - | unverified | OpenTofu |
+| OpenTofu | - | - | unverified | - |
+| tflint | - | - | unverified | - |
+| Terragrunt | - | - | unverified | - |
+
+## 5 AWS emulation
+
+| Tool | Latest release | License | Verdict | Alternative |
+| --- | --- | --- | --- | --- |
+| Floci | - | - | unverified | - |
+| AWS Emulator | - | - | unverified | - |
+| AWS CLI | - | - | unverified | - |
+
+## 6 VMs
+
+| Tool | Latest release | License | Verdict | Alternative |
+| --- | --- | --- | --- | --- |
+| KVM/QEMU | - | - | unverified | - |
+| libvirt | - | - | unverified | - |
+| Terraform libvirt provider | - | - | unverified | - |
+| cloud-init | - | - | unverified | - |
+| KubeVirt | - | - | unverified | - |
+| Vagrant | - | - | unverified | Incus, kcli, Lima |
+| Packer | - | - | unverified | mkosi |
+| Incus | - | - | unverified | - |
+| kcli | - | - | unverified | - |
+| Lima | - | - | unverified | - |
+| mkosi | - | - | unverified | - |
+
+## 7 MicroVMs
+
+| Tool | Latest release | License | Verdict | Alternative |
+| --- | --- | --- | --- | --- |
+| Firecracker | - | - | unverified | - |
+| Kata Containers | - | - | unverified | - |
+| Cloud Hypervisor | - | - | unverified | - |
+
+## 8 Kubernetes
+
+| Tool | Latest release | License | Verdict | Alternative |
+| --- | --- | --- | --- | --- |
+| k3d | - | - | unverified | - |
+| kind | - | - | unverified | - |
+| kubectl | - | - | unverified | - |
+| k9s | - | - | unverified | - |
+| Helm | - | - | unverified | - |
+| Kustomize | - | - | unverified | - |
+| Traefik | - | - | unverified | - |
+| cert-manager | - | - | unverified | - |
+| MetalLB | - | - | unverified | - |
+| metrics-server | - | - | unverified | - |
+| Gateway API | - | - | unverified | - |
+
+## 9 GitOps
+
+| Tool | Latest release | License | Verdict | Alternative |
+| --- | --- | --- | --- | --- |
+| Argo CD | - | - | unverified | - |
+| Flux | - | - | unverified | - |
+
+## 10 Observability
+
+| Tool | Latest release | License | Verdict | Alternative |
+| --- | --- | --- | --- | --- |
+| Prometheus | - | - | unverified | - |
+| Alertmanager | - | - | unverified | - |
+| Grafana | - | - | unverified | - |
+| Loki | - | - | unverified | - |
+| Tempo | - | - | unverified | - |
+| OTel Collector | - | - | unverified | - |
+| node-exporter | - | - | unverified | - |
+| Alloy | - | - | unverified | - |
+
+## 11 DevSecOps
+
+| Tool | Latest release | License | Verdict | Alternative |
+| --- | --- | --- | --- | --- |
+| OpenBao | - | - | unverified | - |
+| Vault | - | - | unverified | OpenBao |
+| SOPS | - | - | unverified | - |
+| age | - | - | unverified | - |
+| Trivy | - | - | unverified | - |
+| Gitleaks | - | - | unverified | - |
+| cosign | - | - | unverified | - |
+| Kyverno | - | - | unverified | - |
+| Falco | - | - | unverified | - |
+| Syft | - | - | unverified | - |
+| Conftest | - | - | unverified | - |
+| OPA | - | - | unverified | - |
+
+## 12 Networking
+
+| Tool | Latest release | License | Verdict | Alternative |
+| --- | --- | --- | --- | --- |
+| CoreDNS | - | - | unverified | - |
+| mkcert | - | - | unverified | - |
+| Linkerd | - | - | unverified | - |
+
+## 13 Data and backups
+
+| Tool | Latest release | License | Verdict | Alternative |
+| --- | --- | --- | --- | --- |
+| PostgreSQL | - | - | unverified | - |
+| Redis | - | - | unverified | Valkey |
+| Valkey | - | - | unverified | - |
+| Restic | - | - | unverified | - |
+| Velero | - | - | unverified | - |
+| schema migration tool (TODO(decision)) | - | - | unverified | - |
+
+## 14 SRE
+
+| Tool | Latest release | License | Verdict | Alternative |
+| --- | --- | --- | --- | --- |
+| k6 | - | - | unverified | - |
+| Chaos Mesh | - | - | unverified | - |
+
+## 15 Platform engineering
+
+| Tool | Latest release | License | Verdict | Alternative |
+| --- | --- | --- | --- | --- |
+| Crossplane | - | - | unverified | - |
+
+## Ops Packs
+
+| Tool | Latest release | License | Verdict | Alternative |
+| --- | --- | --- | --- | --- |
+| MLflow | - | - | unverified | - |
+| DVC | - | - | unverified | - |
+| BentoML | - | - | unverified | - |
+| FastAPI | - | - | unverified | - |
+| Kubeflow | - | - | unverified | - |
+| Ollama | - | - | unverified | - |
+| llama.cpp | - | - | unverified | - |
+| LiteLLM | - | - | unverified | - |
+| Langfuse | - | - | unverified | - |
+| promptfoo | - | - | unverified | - |
+| pgvector | - | - | unverified | - |
+| Qdrant | - | - | unverified | - |
+| OpenCost | - | - | unverified | - |
+| Infracost | - | - | unverified | - |
+| dbt | - | - | unverified | - |
+| Dagster | - | - | unverified | - |
+| Great Expectations | - | - | unverified | - |
+| containerlab | - | - | unverified | - |
+| Mattermost | - | - | unverified | - |
