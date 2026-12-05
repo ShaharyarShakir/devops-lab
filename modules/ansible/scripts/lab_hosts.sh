@@ -256,7 +256,7 @@ generate_compose() {
       port="$(get_host_port "$h")"
       cat << COMPOSE_EOF
   ${h}:
-    build: ./docker/host
+    build: ../hosts
     image: ansible-lab-host:local
     hostname: ${h}
     environment:

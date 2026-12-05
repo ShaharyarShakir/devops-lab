@@ -1,5 +1,5 @@
-.lab/ssh/*
-!.lab/ssh/.gitkeep
+**/.lab/ssh/*
+!**/.lab/ssh/.gitkeep
 .env
 *.retry
 __pycache__/
