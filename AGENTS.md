@@ -58,11 +58,11 @@ A working Podman Ansible lab: four Ubuntu SSH hosts and a Bash `./lab` CLI. The 
 
 ## Task workflow
 
-1. Read `docs/STATUS.md` if it exists.
+1. Read `docs/STATUS.md`.
 2. Read only the files for your task (table below).
 3. Keep the task small.
 4. Branch, work, test, open a PR, stop for review.
-5. Update `docs/STATUS.md` if it exists.
+5. Update `docs/STATUS.md`.
 
 ## Repo map
 
@@ -71,9 +71,11 @@ A working Podman Ansible lab: four Ubuntu SSH hosts and a Bash `./lab` CLI. The 
 | `lab` | CLI entry point |
 | `modules/ansible/` | The Ansible lab |
 | `modules/hosts/` | Reusable Ubuntu SSH host image |
-| `docs/` | Plan, specs, tool audit; later decisions and status |
+| `cli/` | Go CLI (no code yet) |
+| `exercises/` | Learn-mode exercises (none yet) |
+| `docs/` | Plan, specs, decisions, status, glossary, tool audit |
 
-Planned: `cli/` (Go), `exercises/`, `workspace/` (learner projects).
+Planned: `workspace/` (learner projects).
 
 ## When working on X, read Y
 
@@ -83,6 +85,9 @@ Planned: `cli/` (Go), `exercises/`, `workspace/` (learner projects).
 | Scope, architecture, labs, roadmap | `docs/PLANNING.md` |
 | Any module | `modules/AGENTS.md` |
 | The Ansible lab | `modules/ansible/AGENTS.md` |
+| Go CLI | `cli/AGENTS.md` |
+| Exercises | `exercises/AGENTS.md` |
+| Why something was decided | `docs/decisions/` |
 | Building a module | `docs/specs/module-contract.md` |
 | Writing an exercise | `docs/specs/exercise-format.md` |
 | Sandbox projects | `docs/specs/lab-yaml.md` |
@@ -90,7 +95,7 @@ Planned: `cli/` (Go), `exercises/`, `workspace/` (learner projects).
 | CLI commands, Bash to Go porting | `docs/specs/cli.md` |
 | MicroVMs | `docs/specs/compute-backend.md` |
 | Adding or replacing a tool | `docs/TOOL-AUDIT.md` |
-| Terms | `docs/GLOSSARY.md` (planned) |
+| Terms | `docs/GLOSSARY.md` |
 
 ## Definition of done
 
