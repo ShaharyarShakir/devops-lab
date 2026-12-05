@@ -71,9 +71,7 @@ A working Podman Ansible lab: four Ubuntu SSH hosts and a Bash `./lab` CLI. The 
 | `lab` | CLI entry point |
 | `modules/ansible/` | The Ansible lab |
 | `modules/hosts/` | Reusable Ubuntu SSH host image |
-| `docs/` | Plan; later specs, decisions, status |
-
-The `modules/` layout arrives with PR `refactor/move-ansible-lab-to-modules`. Before it is merged, the lab files sit at the repo root.
+| `docs/` | Plan, specs, tool audit; later decisions and status |
 
 Planned: `cli/` (Go), `exercises/`, `workspace/` (learner projects).
 
@@ -85,7 +83,13 @@ Planned: `cli/` (Go), `exercises/`, `workspace/` (learner projects).
 | Scope, architecture, labs, roadmap | `docs/PLANNING.md` |
 | Any module | `modules/AGENTS.md` |
 | The Ansible lab | `modules/ansible/AGENTS.md` |
-| Specs, exercises, CLI porting | `docs/specs/` (planned) |
+| Building a module | `docs/specs/module-contract.md` |
+| Writing an exercise | `docs/specs/exercise-format.md` |
+| Sandbox projects | `docs/specs/lab-yaml.md` |
+| Hardware tiers | `docs/specs/tiers.md` |
+| CLI commands, Bash to Go porting | `docs/specs/cli.md` |
+| MicroVMs | `docs/specs/compute-backend.md` |
+| Adding or replacing a tool | `docs/TOOL-AUDIT.md` |
 | Terms | `docs/GLOSSARY.md` (planned) |
 
 ## Definition of done
