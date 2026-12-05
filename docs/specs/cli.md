@@ -1,0 +1,57 @@
+# CLI
+
+The Bash CLI in `modules/ansible/lab` is current. The Go CLI (Cobra + Bubble Tea, in `cli/`) is planned.
+
+## Existing commands (must keep working)
+
+| Command | Does |
+| --- | --- |
+| `doctor` | Print OS and tool paths; require podman and podman-compose |
+| `up` | Create the SSH key if missing; build and start managed hosts |
+| `studio` | Start hosts and browser VS Code on 127.0.0.1:8443; generate `STUDIO_PASSWORD` |
+| `status` | Compose service status |
+| `down` | Remove lab containers and network; keep volumes and keys |
+| `reset` | `down`, then delete the lab SSH key |
+| `version` | First line of `VERSION` |
+| `help`, `-h`, `--help` | Usage |
+| `hosts` | List hosts from `.lab/config/hosts.yml` |
+| `add-host NAME [--port PORT]` | Add a host; regenerate inventories and `compose.yml` |
+| `remove-host NAME` | Remove after typing `yes`; regenerate |
+| `regenerate-inventory` | Regenerate inventories and `compose.yml` |
+| `inventory` | Show the inventory graph |
+| `ping`, `facts` | Ping hosts; run `playbooks/01_facts.yml` |
+| `play PLAYBOOK [ARGS...]` | Run a playbook |
+| `shell HOST` | SSH to a host as `learner` |
+| `ansible*` | Pass through to that tool in the `forge` container |
+| `lint` | `ansible-lint` |
+| `exec COMMAND` | Run a command in the `forge` container |
+
+Behaviour to keep: extra arguments pass through; host names match `^[a-z0-9]([a-z0-9-]*[a-z0-9])?$`, max 63 characters; free ports are taken from 2230-2299 first.
+
+## Planned commands
+
+| Area | Commands |
+| --- | --- |
+| Lifecycle | `up [project]`, `down`, `status`, `doctor`, `upgrade`, `uninstall`, `prune`, `selftest` |
+| Learn | `watch`, `list`, `hint`, `verify`, `reset <ex>`, `new-exercise`, `pack add <git-url>`, `track <cert>` |
+| Sandbox | `init <project> [--template]`, `validate`, `snapshot`, `restore` |
+| AWS | `aws up --backend floci\|aws-emulator` |
+| Other | `oncall`, `prefetch`, `ui`, `join`, `logs`, `bugreport` |
+
+- `TODO(decision)`: `reset` means both "reset the Ansible lab" today and "reset an exercise" in the plan.
+- `TODO(decision)`: where Ansible-specific commands live in Go (for example `lab ansible ...`) while old spellings keep working.
+
+## Porting rules (Bash to Go)
+
+1. Port one command per branch and PR.
+2. Keep name, arguments, exit status and file effects. Output wording may improve.
+3. Write tests for current behaviour first.
+4. The Bash `./lab` becomes a thin shim: ported commands call Go, the rest stay in Bash.
+5. Delete the Bash code for a command only after its Go version passes the [module test gate](../../modules/ansible/AGENTS.md).
+6. Fix the known bugs listed there in the Go version, with a test for each. Never patch them in Bash.
+7. Parse and write YAML with a library, never with text matching.
+8. Do not hardcode tool paths.
+9. Every error says what went wrong and how to fix it.
+10. No telemetry.
+
+`TODO(decision)`: Go version, module path, minimum supported `podman-compose`, and whether to keep `podman-compose` or call Podman another way.
