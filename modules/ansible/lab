@@ -276,7 +276,7 @@ case "$cmd" in
     ;;
 
   add-host)
-    run_lab_hosts add-host "$@"
+    run_go add-host "$@"
     ;;
 
   remove-host)

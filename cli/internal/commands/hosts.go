@@ -59,3 +59,37 @@ func newRemoveHost() *cobra.Command {
 		},
 	}
 }
+
+func newAddHost() *cobra.Command {
+	return &cobra.Command{
+		Use:   "add-host NAME [--port PORT]",
+		Short: "Add a host; regenerate inventories and compose.yml",
+		// Parsed by hand: the Bash command ignored unknown arguments; keep that.
+		DisableFlagParsing: true,
+		Args: func(_ *cobra.Command, args []string) error {
+			if len(args) == 0 {
+				return errors.New("usage: add-host NAME [--port PORT]")
+			}
+			return nil
+		},
+		RunE: func(cmd *cobra.Command, args []string) error {
+			port := ""
+			for i := 1; i < len(args); i++ {
+				if value, ok := strings.CutPrefix(args[i], "--port="); ok {
+					port = value
+				} else if args[i] == "--port" {
+					if i+1 == len(args) {
+						return errors.New("--port needs a value, for example --port 2230")
+					}
+					i++
+					port = args[i]
+				}
+			}
+			env, err := hostEnv(cmd)
+			if err != nil {
+				return err
+			}
+			return hostcmd.Add(env, args[0], port)
+		},
+	}
+}

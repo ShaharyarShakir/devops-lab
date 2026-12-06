@@ -230,3 +230,34 @@ func stripComments(n *yaml.Node) {
 		stripComments(c)
 	}
 }
+
+// ReservedPorts returns the host ports that the template's own services
+// publish, such as control's SSH port. Lab hosts must not use them.
+func ReservedPorts(root string) ([]int, error) {
+	tmpl, err := readTemplate(root, composeTemplate)
+	if err != nil {
+		return nil, err
+	}
+	services := lookup(tmpl.Content[0], "services")
+	if services == nil {
+		return nil, nil
+	}
+	var ports []int
+	for i := 1; i < len(services.Content); i += 2 {
+		published := lookup(services.Content[i], "ports")
+		if published == nil {
+			continue
+		}
+		for _, p := range published.Content {
+			// [IP:]HOST:CONTAINER[/PROTOCOL]
+			parts := strings.Split(p.Value, ":")
+			if len(parts) < 2 {
+				continue
+			}
+			if port, err := strconv.Atoi(parts[len(parts)-2]); err == nil {
+				ports = append(ports, port)
+			}
+		}
+	}
+	return ports, nil
+}

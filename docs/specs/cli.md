@@ -17,7 +17,7 @@ The Bash CLI in `modules/ansible/lab` is current. The Go CLI (Cobra + Bubble Tea
 | `version` | First line of `VERSION` |
 | `help`, `-h`, `--help` | Usage |
 | `hosts` | List hosts from `.lab/config/hosts.yml` |
-| `add-host NAME [--port PORT]` | Add a host; regenerate inventories and `compose.yml` |
+| `add-host NAME [--port PORT]` (Go) | Add a host in `linux`; regenerate inventories and `compose.yml`. Never takes a port of another host or lab service |
 | `remove-host NAME` (Go) | Remove after typing `yes`; regenerate. Warns about the original hosts and running containers |
 | `regenerate-inventory` (Go) | Regenerate inventories and `compose.yml` from `hosts.yml` and `templates/`; create `hosts.yml` from the default if missing. Bash `add-host` and `remove-host` call it |
 | `inventory` | Show the inventory graph |

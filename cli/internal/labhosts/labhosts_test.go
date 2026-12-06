@@ -152,3 +152,46 @@ func TestRemoveLastHost(t *testing.T) {
 		t.Errorf("got %v, %v", hosts, err)
 	}
 }
+
+func TestAddHost(t *testing.T) {
+	root := writeConfig(t, defaultConfig)
+	if err := AddHost(root, "web-2", 2230); err != nil {
+		t.Fatal(err)
+	}
+	want := defaultConfig + "  web-2:\n    port: 2230\n    user: learner\n    groups:\n      - linux\n"
+	if got := readConfig(t, root); got != want {
+		t.Errorf("got:\n%s\nwant:\n%s", got, want)
+	}
+}
+
+func TestAddHostToEmptyConfig(t *testing.T) {
+	for _, content := range []string{"hosts:\n", "# nothing yet\n{}\n"} {
+		root := writeConfig(t, content)
+		if err := AddHost(root, "a", 2230); err != nil {
+			t.Fatalf("%q: %v", content, err)
+		}
+		if hosts, err := Load(root); err != nil || len(hosts) != 1 {
+			t.Errorf("%q: got %v, %v", content, hosts, err)
+		}
+	}
+}
+
+func TestAddHostErrors(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		port int
+		want string
+	}{
+		{"atlas", 2230, "atlas already exists"},
+		{"Bad", 2230, "invalid host name"},
+		{"new", 2226, "both use port 2226"},
+	} {
+		root := writeConfig(t, defaultConfig)
+		if err := AddHost(root, c.name, c.port); err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s: got %v, want %q", c.name, err, c.want)
+		}
+		if readConfig(t, root) != defaultConfig {
+			t.Errorf("%s: file changed after an error", c.name)
+		}
+	}
+}

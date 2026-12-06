@@ -162,6 +162,8 @@ func edit(root string, change func(hosts *yaml.Node) error) error {
 	if hosts.Kind != yaml.MappingNode {
 		return fmt.Errorf("%s: hosts must be a mapping; fix the file, or restore it with git checkout", ConfigPath)
 	}
+	// Write block style, even if the file started as {} or hosts: {}.
+	top.Style, hosts.Style = 0, 0
 	if err := change(hosts); err != nil {
 		return err
 	}
@@ -179,4 +181,28 @@ func edit(root string, change func(hosts *yaml.Node) error) error {
 		return fmt.Errorf("%s: %w", ConfigPath, err)
 	}
 	return atomicfile.Write(path, buf.Bytes(), 0o644)
+}
+
+// AddHost appends a host in the default group.
+func AddHost(root, name string, port int) error {
+	if !ValidName(name) {
+		return fmt.Errorf("invalid host name %q: use up to 63 lowercase letters, digits and inner hyphens", name)
+	}
+	return edit(root, func(hosts *yaml.Node) error {
+		for i := 0; i+1 < len(hosts.Content); i += 2 {
+			if hosts.Content[i].Value == name {
+				return fmt.Errorf("host %s already exists; pick another name or run ./lab remove-host %s first", name, name)
+			}
+		}
+		var host yaml.Node
+		if err := host.Encode(struct {
+			Port   int      `yaml:"port"`
+			User   string   `yaml:"user"`
+			Groups []string `yaml:"groups"`
+		}{port, "learner", []string{DefaultGroup}}); err != nil {
+			return err
+		}
+		hosts.Content = append(hosts.Content, &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: name}, &host)
+		return nil
+	})
 }
