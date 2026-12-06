@@ -108,3 +108,67 @@ func TestRemoveAddedHostHasNoOriginalWarning(t *testing.T) {
 		t.Errorf("unexpected warning:\n%s", errOut)
 	}
 }
+
+func TestAdd(t *testing.T) {
+	env, out, _ := newEnv(t, "")
+	if err := Add(env, "web-2", ""); err != nil {
+		t.Fatal(err)
+	}
+	if want := "Added host web-2 (port 2230, user learner, groups [linux])\nInventories regenerated.\n"; out.String() != want {
+		t.Errorf("output:\n%s", out)
+	}
+	data, _ := os.ReadFile(filepath.Join(env.Root, "inventory/local/hosts.yml"))
+	if !strings.Contains(string(data), "web-2: {ansible_host: 127.0.0.1, ansible_port: 2230}") {
+		t.Errorf("inventory not regenerated:\n%s", data)
+	}
+	// The next host takes the next free port.
+	if err := Add(env, "web-3", ""); err != nil {
+		t.Fatal(err)
+	}
+	hosts, _ := labhosts.Load(env.Root)
+	if last := hosts[len(hosts)-1]; last.Name != "web-3" || last.Port != 2231 {
+		t.Errorf("got %+v", last)
+	}
+}
+
+func TestAddWithPort(t *testing.T) {
+	env, _, _ := newEnv(t, "")
+	if err := Add(env, "db-2", "2240"); err != nil {
+		t.Fatal(err)
+	}
+	hosts, _ := labhosts.Load(env.Root)
+	if hosts[2].Name != "db-2" || hosts[2].Port != 2240 {
+		t.Errorf("got %+v", hosts)
+	}
+}
+
+func TestAddErrors(t *testing.T) {
+	for _, c := range []struct{ name, port, want string }{
+		{"atlas", "", "atlas already exists"},
+		{"Bad_Name", "", "invalid host name"},
+		{"new", "2226", "already used by host atlas"},
+		{"new", "2225", "already used by a lab service"},
+		{"new", "0", "invalid port"},
+		{"new", "70000", "invalid port"},
+		{"new", "abc", "invalid port"},
+	} {
+		env, _, _ := newEnv(t, "")
+		if err := Add(env, c.name, c.port); err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s %s: got %v, want %q", c.name, c.port, err, c.want)
+		}
+		if _, err := os.Stat(filepath.Join(env.Root, "compose.yml")); err == nil {
+			t.Errorf("%s %s: files regenerated after an error", c.name, c.port)
+		}
+	}
+}
+
+func TestPickPortSkipsReserved(t *testing.T) {
+	used := map[int]string{}
+	for p := 2230; p <= 2299; p++ {
+		used[p] = "x"
+	}
+	used[2226] = "x"
+	if p, err := pickPort("", used); err != nil || p != 2227 {
+		t.Errorf("got %d, %v", p, err)
+	}
+}

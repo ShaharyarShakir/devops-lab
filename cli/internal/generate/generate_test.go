@@ -148,3 +148,13 @@ func TestComposeAcceptsOutput(t *testing.T) {
 		t.Fatalf("podman-compose config failed: %v\n%s", err, out)
 	}
 }
+
+func TestReservedPorts(t *testing.T) {
+	got, err := ReservedPorts(copyModule(t, ""))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []int{2225, 3000, 8443}; !reflect.DeepEqual(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+}
