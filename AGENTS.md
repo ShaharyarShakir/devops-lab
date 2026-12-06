@@ -16,7 +16,7 @@ Full plan (labs, tools, architecture, roadmap): [docs/PLANNING.md](docs/PLANNING
 
 ## Current state
 
-A working Podman Ansible lab: four Ubuntu SSH hosts and a Bash `./lab` CLI. The CLI is being ported to Go (Cobra + Bubble Tea) one command at a time; `doctor` and `regenerate-inventory` are ported. No exercises, tiers or CI yet.
+A working Podman Ansible lab: four Ubuntu SSH hosts and a Bash `./lab` CLI. The CLI is being ported to Go (Cobra + Bubble Tea) one command at a time; ported commands are listed in [cli/AGENTS.md](cli/AGENTS.md). No exercises, tiers or CI yet.
 
 ## Decisions
 
