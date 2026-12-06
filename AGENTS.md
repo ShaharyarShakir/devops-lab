@@ -47,8 +47,9 @@ A working Podman Ansible lab: four Ubuntu SSH hosts and a Bash `./lab` CLI. The 
 
 - One branch and one PR per feature: `<type>/<short-kebab-description>`; types: docs, feat, fix, refactor, chore, test.
 - Branch from an up-to-date `main`. Small, focused commits with clear messages.
-- One worktree per branch, as a sibling directory:
-  `git worktree add ../<repo>-<branch-slug> -b <type>/<description> main`
+- One worktree per branch, made with [Worktrunk](https://worktrunk.dev), as a sibling directory:
+  `wt switch -c <type>/<description>` (creates `../<repo>.<branch-slug>` from the default branch).
+  Needs the user-config entry in [CONTRIBUTING.md](CONTRIBUTING.md).
 - Never edit in the main checkout. Never put a worktree inside the repo. Run commands from the worktree.
 - Push, then `gh pr create` with: what changed, why, how to verify. Then stop.
 - After the user confirms the merge: `git worktree remove` (never `--force`), say so, keep the branch.

@@ -10,6 +10,7 @@ Read at session start; update at the end. Last updated: 2026-12-05.
 - Claude skills, `.claude/settings.json`, `CONTRIBUTING.md`.
 - Go CLI skeleton and Nix dev shell.
 - `doctor` ported to Go; test gate passed.
+- Worktrees now use Worktrunk (`wt switch -c`); sibling path `../<repo>.<branch>`.
 
 ## In progress
 
