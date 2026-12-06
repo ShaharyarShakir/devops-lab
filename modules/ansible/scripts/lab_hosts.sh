@@ -194,46 +194,6 @@ EOF
   echo "Inventories regenerated."
 }
 
-cmd_remove_host() {
-  ensure_config
-  local name="$1"
-  host_exists "$name" || fail "host $name does not exist"
-  local originals=" atlas beacon ledger vaultbox "
-  if [[ "$originals" == *" $name "* ]]; then
-    echo "Warning: $name is one of the original lab hosts (atlas/beacon/ledger/vaultbox)." >&2
-    echo "Removing it will break existing working commands and expected behavior." >&2
-  fi
-  echo "You are about to remove host: $name"
-  echo "Effects:"
-  echo "  - Remove $name from host configuration (source of truth)"
-  echo "  - Regenerate lab/local/Semaphore inventories"
-  echo "  - The Compose service definition for this host remains in compose.yml if present"
-  echo "  - No persistent volumes/SSH keys/unrelated containers will be removed by this command"
-  echo ""
-  if command -v podman >/dev/null 2>&1; then
-    if podman ps --filter "name=ansible-lab_${name}_1" --format '{{.Names}}' 2>/dev/null | grep -q .; then
-      echo "Host container appears to be running: ansible-lab_${name}_1" >&2
-      echo "Removal could destroy a running host or its data." >&2
-    fi
-  fi
-  local resp=""
-  read -r -p 'Type "yes" to confirm removal: ' resp || true
-  [[ "$resp" == "yes" ]] || { echo "Removal cancelled."; return; }
-  local tmp
-  tmp="$(mktemp)"
-  awk -v h="$name" '
-    BEGIN { skip=0 }
-    $0 ~ "^[[:space:]]*" h ":[[:space:]]*$" { skip=1; next }
-    skip && /^[[:space:]]*[a-z0-9][a-z0-9-]*:[[:space:]]*$/ { skip=0 }
-    skip { next }
-    { print }
-  ' "$HOSTS_CONFIG" > "$tmp"
-  mv -f "$tmp" "$HOSTS_CONFIG"
-  regenerate
-  echo "Removed host $name"
-  echo "Inventories regenerated."
-}
-
 cmd_inventory() {
   local pc="podman-compose"
   command -v podman-compose >/dev/null 2>&1 || pc="/nix/store/6k26m2k98dzjg242kjphq63jzjad1v5n-podman-compose-1.5.0/bin/podman-compose"
@@ -246,7 +206,6 @@ main() {
   case "$cmd" in
     hosts) cmd_hosts "$@" ;;
     add-host) (($#>=1)) || fail "usage: add-host NAME [--port PORT]"; cmd_add_host "$@" ;;
-    remove-host) (($#>=1)) || fail "usage: remove-host NAME"; cmd_remove_host "$@" ;;
     inventory) cmd_inventory "$@" ;;
     *) fail "unknown command: $cmd" ;;
   esac

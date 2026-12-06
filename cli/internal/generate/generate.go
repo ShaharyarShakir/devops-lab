@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/ShaharyarShakir/devops-lab/cli/internal/atomicfile"
 	"github.com/ShaharyarShakir/devops-lab/cli/internal/labhosts"
 	"go.yaml.in/yaml/v3"
 )
@@ -175,29 +176,8 @@ func encode(doc *yaml.Node) ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
-// writeFile replaces path atomically.
 func writeFile(root, path string, data []byte) error {
-	full := filepath.Join(root, path)
-	if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
-		return err
-	}
-	tmp, err := os.CreateTemp(filepath.Dir(full), ".tmp-"+filepath.Base(full)+"-*")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(tmp.Name())
-	if _, err := tmp.Write(data); err != nil {
-		tmp.Close()
-		return err
-	}
-	if err := tmp.Chmod(0o644); err != nil {
-		tmp.Close()
-		return err
-	}
-	if err := tmp.Close(); err != nil {
-		return err
-	}
-	return os.Rename(tmp.Name(), full)
+	return atomicfile.Write(filepath.Join(root, path), data, 0o644)
 }
 
 // fill returns a copy of n with the host's name and port filled in.

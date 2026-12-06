@@ -22,7 +22,7 @@ grep -q testnode inventory/lab/hosts.yml || exit 1
 grep -q testnode inventory/local/hosts.yml || exit 1
 grep -q testnode inventory/semaphore/hosts.yml || exit 1
 
-printf "yes\n" | bash "$ROOT/scripts/lab_hosts.sh" remove-host testnode >/dev/null 2>&1
+printf "yes\n" | ./lab remove-host testnode >/dev/null 2>&1
 if ./lab hosts | grep -q testnode; then exit 1; fi
 
 cp "$BACKUP" "$CONFIG"

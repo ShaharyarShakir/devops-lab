@@ -2,6 +2,7 @@
 package labhosts
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -11,6 +12,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/ShaharyarShakir/devops-lab/cli/internal/atomicfile"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -113,4 +115,68 @@ func Parse(data []byte) ([]Host, error) {
 	}
 	slices.SortFunc(hosts, func(a, b Host) int { return strings.Compare(a.Name, b.Name) })
 	return hosts, nil
+}
+
+// RemoveHost deletes a host and everything under it from the configuration.
+func RemoveHost(root, name string) error {
+	return edit(root, func(hosts *yaml.Node) error {
+		for i := 0; i+1 < len(hosts.Content); i += 2 {
+			if hosts.Content[i].Value == name {
+				hosts.Content = slices.Delete(hosts.Content, i, i+2)
+				return nil
+			}
+		}
+		return fmt.Errorf("host %s does not exist; run ./lab hosts to list them", name)
+	})
+}
+
+// edit changes the hosts mapping and writes the file back, keeping comments.
+// It never writes a configuration that Parse rejects.
+func edit(root string, change func(hosts *yaml.Node) error) error {
+	path := filepath.Join(root, ConfigPath)
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	var doc yaml.Node
+	if err := yaml.Unmarshal(data, &doc); err != nil {
+		return fmt.Errorf("%s: %w; fix the file, or restore it with git checkout", ConfigPath, err)
+	}
+	if doc.Kind != yaml.DocumentNode || len(doc.Content) != 1 || doc.Content[0].Kind != yaml.MappingNode {
+		return fmt.Errorf("%s must be a mapping with a hosts: key; fix the file, or restore it with git checkout", ConfigPath)
+	}
+	top := doc.Content[0]
+	var hosts *yaml.Node
+	for i := 0; i+1 < len(top.Content); i += 2 {
+		if top.Content[i].Value == "hosts" {
+			hosts = top.Content[i+1]
+		}
+	}
+	if hosts == nil {
+		hosts = &yaml.Node{Kind: yaml.MappingNode, Tag: "!!map"}
+		top.Content = append(top.Content, &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: "hosts"}, hosts)
+	}
+	if hosts.Kind == yaml.ScalarNode && hosts.Tag == "!!null" {
+		*hosts = yaml.Node{Kind: yaml.MappingNode, Tag: "!!map"}
+	}
+	if hosts.Kind != yaml.MappingNode {
+		return fmt.Errorf("%s: hosts must be a mapping; fix the file, or restore it with git checkout", ConfigPath)
+	}
+	if err := change(hosts); err != nil {
+		return err
+	}
+
+	var buf bytes.Buffer
+	enc := yaml.NewEncoder(&buf)
+	enc.SetIndent(2)
+	if err := enc.Encode(&doc); err != nil {
+		return err
+	}
+	if err := enc.Close(); err != nil {
+		return err
+	}
+	if _, err := Parse(buf.Bytes()); err != nil {
+		return fmt.Errorf("%s: %w", ConfigPath, err)
+	}
+	return atomicfile.Write(path, buf.Bytes(), 0o644)
 }

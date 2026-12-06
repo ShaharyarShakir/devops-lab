@@ -1,0 +1,73 @@
+// Package hostcmd implements the host management commands of a lab module.
+package hostcmd
+
+import (
+	"bufio"
+	"fmt"
+	"io"
+	"slices"
+	"strings"
+
+	"github.com/ShaharyarShakir/devops-lab/cli/internal/generate"
+	"github.com/ShaharyarShakir/devops-lab/cli/internal/labhosts"
+)
+
+// Env is what the host commands use from the machine.
+type Env struct {
+	Root string // the module folder
+	In   io.Reader
+	Out  io.Writer
+	Err  io.Writer
+	// Running returns the names of running containers for a host, or nil.
+	Running func(root, host string) []string
+}
+
+// originals are the hosts the lab ships with.
+var originals = []string{"atlas", "beacon", "ledger", "vaultbox"}
+
+// Remove asks for confirmation, then removes a host and regenerates the
+// generated files. Not typing "yes" cancels without an error.
+func Remove(env Env, name string) error {
+	if err := labhosts.EnsureConfig(env.Root); err != nil {
+		return err
+	}
+	hosts, err := labhosts.Load(env.Root)
+	if err != nil {
+		return err
+	}
+	if !slices.ContainsFunc(hosts, func(h labhosts.Host) bool { return h.Name == name }) {
+		return fmt.Errorf("host %s does not exist; run ./lab hosts to list them", name)
+	}
+
+	if slices.Contains(originals, name) {
+		fmt.Fprintf(env.Err, "Warning: %s is one of the original lab hosts (%s).\n", name, strings.Join(originals, "/"))
+		fmt.Fprintln(env.Err, "Removing it will break existing working commands and expected behavior.")
+	}
+	fmt.Fprintf(env.Out, "You are about to remove host: %s\n", name)
+	fmt.Fprintln(env.Out, "Effects:")
+	fmt.Fprintf(env.Out, "  - Remove %s from host configuration (source of truth)\n", name)
+	fmt.Fprintln(env.Out, "  - Regenerate lab/local/Semaphore inventories and compose.yml")
+	fmt.Fprintln(env.Out, "  - No containers, persistent volumes or SSH keys will be removed by this command")
+	fmt.Fprintln(env.Out)
+	if names := env.Running(env.Root, name); len(names) > 0 {
+		fmt.Fprintf(env.Err, "Host container appears to be running: %s\n", strings.Join(names, ", "))
+		fmt.Fprintf(env.Err, "It keeps running after removal; remove it with: podman rm -f %s\n", strings.Join(names, " "))
+	}
+
+	fmt.Fprint(env.Out, `Type "yes" to confirm removal: `)
+	answer, _ := bufio.NewReader(env.In).ReadString('\n')
+	if strings.TrimRight(answer, "\r\n") != "yes" {
+		fmt.Fprintln(env.Out, "Removal cancelled.")
+		return nil
+	}
+
+	if err := labhosts.RemoveHost(env.Root, name); err != nil {
+		return err
+	}
+	if err := generate.All(env.Root); err != nil {
+		return err
+	}
+	fmt.Fprintf(env.Out, "Removed host %s\n", name)
+	fmt.Fprintln(env.Out, "Inventories regenerated.")
+	return nil
+}
