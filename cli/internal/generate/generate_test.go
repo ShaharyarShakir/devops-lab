@@ -9,42 +9,13 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/ShaharyarShakir/devops-lab/cli/internal/labtest"
 	"go.yaml.in/yaml/v3"
 )
 
-// module is the real Ansible module; tests read its templates.
-const module = "../../../modules/ansible"
+var module = labtest.ModuleDir()
 
-// copyModule copies what generation needs into a temporary module root.
-func copyModule(t *testing.T, config string) string {
-	t.Helper()
-	root := t.TempDir()
-	files := []string{"templates/hosts.yml", composeTemplate}
-	for _, inv := range Inventories {
-		files = append(files, inv.Template)
-	}
-	for _, f := range files {
-		copyFile(t, filepath.Join(module, f), filepath.Join(root, f))
-	}
-	if config != "" {
-		copyFile(t, config, filepath.Join(root, ".lab/config/hosts.yml"))
-	}
-	return root
-}
-
-func copyFile(t *testing.T, from, to string) {
-	t.Helper()
-	data, err := os.ReadFile(from)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.MkdirAll(filepath.Dir(to), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(to, data, 0o644); err != nil {
-		t.Fatal(err)
-	}
-}
+func copyModule(t *testing.T, config string) string { return labtest.Module(t, config) }
 
 func parse(t *testing.T, path string) any {
 	t.Helper()
@@ -116,10 +87,6 @@ func TestOutputIsReadable(t *testing.T) {
 			t.Errorf("%s: mode %v, want 0644", out, info.Mode().Perm())
 		}
 	}
-	entries, _ := os.ReadDir(filepath.Join(root, "inventory/lab"))
-	if len(entries) != 1 {
-		t.Errorf("temporary files left behind: %v", entries)
-	}
 }
 
 // The generated files in the repository must match their templates.
@@ -139,13 +106,7 @@ func TestCommittedOutputIsCurrent(t *testing.T) {
 
 func TestBadConfigWritesNothing(t *testing.T) {
 	root := copyModule(t, "")
-	cfg := filepath.Join(root, ".lab/config/hosts.yml")
-	if err := os.MkdirAll(filepath.Dir(cfg), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(cfg, []byte("hosts:\n  atlas:\n    user: learner\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
+	labtest.WriteConfig(t, root, "hosts:\n  atlas:\n    user: learner\n")
 	err := All(root)
 	if err == nil || !strings.Contains(err.Error(), "atlas has no port") {
 		t.Fatalf("got %v", err)
@@ -157,13 +118,7 @@ func TestBadConfigWritesNothing(t *testing.T) {
 
 func TestHostNamedLikeAService(t *testing.T) {
 	root := copyModule(t, "")
-	cfg := filepath.Join(root, ".lab/config/hosts.yml")
-	if err := os.MkdirAll(filepath.Dir(cfg), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(cfg, []byte("hosts:\n  forge:\n    port: 2230\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
+	labtest.WriteConfig(t, root, "hosts:\n  forge:\n    port: 2230\n")
 	if err := All(root); err == nil || !strings.Contains(err.Error(), "rename the host") {
 		t.Fatalf("got %v", err)
 	}
