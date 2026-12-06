@@ -8,7 +8,7 @@ description: Port one command of the Bash ./lab CLI to the Go CLI in cli/. Use f
 Read first: `docs/specs/cli.md` (porting rules), `cli/AGENTS.md`, `modules/ansible/AGENTS.md` (known bugs, test gate).
 
 1. Port exactly one command. Branch `feat/cli-<command>` in its own worktree.
-2. Read its Bash code in `modules/ansible/lab` and `modules/ansible/scripts/lab_hosts.sh`.
+2. Read its Bash code in `modules/ansible/lab`.
 3. Record current behaviour (arguments, exit status, file changes) as tests. Run destructive cases on a temporary copy.
 4. Implement in Go. Parse YAML with a library.
 5. Fix any known bug in that command, with a test. Do not patch the Bash version.

@@ -7,7 +7,7 @@ Linux-only disposable Ansible practice environment with four Ubuntu SSH hosts an
 - Linux with Podman
 - `podman-compose`
 - OpenSSH client
-- Go, or Nix with flakes (builds the CLI for `doctor`)
+- Go, or Nix with flakes (builds the CLI for `doctor` and host management)
 
 On NixOS, use `nix shell nixpkgs#podman-compose` for a temporary development shell.
 
@@ -50,4 +50,4 @@ The first `up` creates a dedicated Ed25519 key in `.lab/ssh/`; the private key i
 - `./lab regenerate-inventory` – regenerate lab/local/Semaphore inventories from config
 - `./lab inventory` – show inventory graph
 
-Host configuration is stored as the source of truth in `.lab/config/hosts.yml`. Inventories in `inventory/lab/`, `inventory/local/`, and `inventory/semaphore/` are generated from it atomically. The original hosts (`atlas`, `beacon`, `ledger`, `vaultbox`) and their groups/ports are preserved.
+Host configuration is stored as the source of truth in `.lab/config/hosts.yml`. Inventories in `inventory/lab/`, `inventory/local/`, and `inventory/semaphore/` are generated from it and `templates/` atomically, together with `compose.yml`. Edit `templates/`, never the generated files. The original hosts (`atlas`, `beacon`, `ledger`, `vaultbox`) and their groups/ports are preserved.

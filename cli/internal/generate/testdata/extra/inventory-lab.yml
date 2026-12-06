@@ -1,0 +1,27 @@
+all:
+  vars:
+    ansible_user: learner
+    ansible_ssh_private_key_file: /run/lab/id_ed25519
+    ansible_python_interpreter: /usr/bin/python3
+  children:
+    cache:
+      hosts:
+        zeta-1:
+    database:
+      hosts:
+        ledger:
+    linux:
+      hosts:
+        alpha:
+        atlas:
+        beacon:
+        ledger:
+        vaultbox:
+        zeta-1:
+    secrets:
+      hosts:
+        vaultbox:
+    web:
+      hosts:
+        beacon:
+        zeta-1:

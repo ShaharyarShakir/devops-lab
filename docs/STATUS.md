@@ -1,6 +1,6 @@
 # Status
 
-Read at session start; update at the end. Last updated: 2026-12-05.
+Read at session start; update at the end. Last updated: 2026-12-06.
 
 ## Done
 
@@ -11,6 +11,11 @@ Read at session start; update at the end. Last updated: 2026-12-05.
 - Go CLI skeleton and Nix dev shell.
 - `doctor` ported to Go; test gate passed.
 - Worktrees now use Worktrunk (`wt switch -c`); sibling path `../<repo>.<branch>`.
+- `regenerate-inventory` ported to Go, with templates in `modules/ansible/templates/`; test gate passed.
+- `remove-host` ported to Go; fixes the `hosts.yml` corruption.
+- `add-host` ported to Go; no longer picks ports of lab services (2225, 3000, 8443).
+- `hosts` ported to Go; `up`, `studio` and `shell` read it.
+- `inventory` ported to Go; passes arguments and exit status on. `scripts/lab_hosts.sh` deleted.
 
 ## In progress
 
@@ -18,7 +23,7 @@ Read at session start; update at the end. Last updated: 2026-12-05.
 
 ## Next
 
-1. Tier detection in `doctor` (needs the decisions in `docs/specs/tiers.md`), or port the next command.
+1. Port the next command (`version`, `status`, `ping`, `facts`, `play`, the `ansible*` passthrough, `lint`, `exec` can reuse `internal/compose`), or tier detection in `doctor` (needs the decisions in `docs/specs/tiers.md`).
 2. Tool audit research (separate pass).
 3. v0.1: rest of the Go CLI, `lab watch` + 10 exercises, containers and Terraform/Floci modules, CI.
 
@@ -27,7 +32,7 @@ Read at session start; update at the end. Last updated: 2026-12-05.
 - Bash CLI bugs: see [modules/ansible/AGENTS.md](../modules/ansible/AGENTS.md). Fix in the Go port only.
 - No CI.
 - `.claude/settings.json` rules are untested in a live session.
-- `tests/test_hosts_management.sh`, `studio` and Semaphore were not run after the move.
+- `studio` and Semaphore were not run after the move. `tests/test_hosts_management.sh` passes, but does not check exit codes.
 
 ## Open questions
 
