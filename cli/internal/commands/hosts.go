@@ -93,3 +93,20 @@ func newAddHost() *cobra.Command {
 		},
 	}
 }
+
+func newHosts() *cobra.Command {
+	return &cobra.Command{
+		Use:   "hosts",
+		Short: "List all managed hosts",
+		// The Bash command ignored all arguments; keep that.
+		DisableFlagParsing: true,
+		Args:               cobra.ArbitraryArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			env, err := hostEnv(cmd)
+			if err != nil {
+				return err
+			}
+			return hostcmd.List(env)
+		},
+	}
+}

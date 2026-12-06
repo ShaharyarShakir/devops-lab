@@ -16,10 +16,10 @@ The Bash CLI in `modules/ansible/lab` is current. The Go CLI (Cobra + Bubble Tea
 | `reset` | `down`, then delete the lab SSH key |
 | `version` | First line of `VERSION` |
 | `help`, `-h`, `--help` | Usage |
-| `hosts` | List hosts from `.lab/config/hosts.yml` |
+| `hosts` (Go) | List hosts from `.lab/config/hosts.yml` |
 | `add-host NAME [--port PORT]` (Go) | Add a host in `linux`; regenerate inventories and `compose.yml`. Never takes a port of another host or lab service |
 | `remove-host NAME` (Go) | Remove after typing `yes`; regenerate. Warns about the original hosts and running containers |
-| `regenerate-inventory` (Go) | Regenerate inventories and `compose.yml` from `hosts.yml` and `templates/`; create `hosts.yml` from the default if missing. Bash `add-host` and `remove-host` call it |
+| `regenerate-inventory` (Go) | Regenerate inventories and `compose.yml` from `hosts.yml` and `templates/`; create `hosts.yml` from the default if missing |
 | `inventory` | Show the inventory graph |
 | `ping`, `facts` | Ping hosts; run `playbooks/01_facts.yml` |
 | `play PLAYBOOK [ARGS...]` | Run a playbook |
