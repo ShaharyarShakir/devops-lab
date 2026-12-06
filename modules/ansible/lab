@@ -284,7 +284,7 @@ case "$cmd" in
     ;;
 
   regenerate-inventory)
-    run_lab_hosts regenerate-inventory "$@"
+    run_go regenerate-inventory "$@"
     ;;
 
   shell)
