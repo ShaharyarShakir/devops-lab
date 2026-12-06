@@ -136,3 +136,20 @@ func pickPort(preferred string, used map[int]string) (int, error) {
 	}
 	return 0, fmt.Errorf("no free port between 2226 and 9999; remove a host or pass --port")
 }
+
+// List prints every host, one per line, in the format the Bash ./lab parses:
+// NAME<TAB>port=PORT<TAB>user=learner<TAB>groups=[a,b].
+func List(env Env) error {
+	if err := labhosts.EnsureConfig(env.Root); err != nil {
+		return err
+	}
+	hosts, err := labhosts.Load(env.Root)
+	if err != nil {
+		return err
+	}
+	fmt.Fprintln(env.Out, "Lab hosts:")
+	for _, h := range hosts {
+		fmt.Fprintf(env.Out, "  %s\tport=%d\tuser=learner\tgroups=[%s]\n", h.Name, h.Port, strings.Join(h.Groups, ","))
+	}
+	return nil
+}

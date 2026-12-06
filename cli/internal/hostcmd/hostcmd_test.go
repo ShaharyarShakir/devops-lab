@@ -172,3 +172,34 @@ func TestPickPortSkipsReserved(t *testing.T) {
 		t.Errorf("got %d, %v", p, err)
 	}
 }
+
+// Output recorded from the Bash version, which ./lab up, studio and shell parse.
+func TestList(t *testing.T) {
+	env, out, _ := newEnv(t, "")
+	if err := List(env); err != nil {
+		t.Fatal(err)
+	}
+	want := "Lab hosts:\n" +
+		"  atlas\tport=2226\tuser=learner\tgroups=[linux]\n" +
+		"  beacon\tport=2227\tuser=learner\tgroups=[linux,web]\n" +
+		"  ledger\tport=2228\tuser=learner\tgroups=[linux,database]\n" +
+		"  vaultbox\tport=2229\tuser=learner\tgroups=[linux,secrets]\n"
+	if out.String() != want {
+		t.Errorf("got:\n%s\nwant:\n%s", out, want)
+	}
+	// The missing configuration was created from the default.
+	if _, err := os.Stat(filepath.Join(env.Root, labhosts.ConfigPath)); err != nil {
+		t.Error(err)
+	}
+}
+
+func TestListBadConfig(t *testing.T) {
+	env, out, _ := newEnv(t, "")
+	labtest.WriteConfig(t, env.Root, "hosts:\n  a:\n    groups: [web]\n")
+	if err := List(env); err == nil || !strings.Contains(err.Error(), "a has no port") {
+		t.Fatalf("got %v", err)
+	}
+	if out.Len() != 0 {
+		t.Errorf("printed before failing:\n%s", out)
+	}
+}
