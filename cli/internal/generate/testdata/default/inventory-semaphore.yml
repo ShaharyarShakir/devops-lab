@@ -1,0 +1,20 @@
+all:
+  vars:
+    ansible_user: learner
+    ansible_python_interpreter: /usr/bin/python3
+  children:
+    database:
+      hosts:
+        ledger:
+    linux:
+      hosts:
+        atlas:
+        beacon:
+        ledger:
+        vaultbox:
+    secrets:
+      hosts:
+        vaultbox:
+    web:
+      hosts:
+        beacon:

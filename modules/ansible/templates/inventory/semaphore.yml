@@ -1,0 +1,5 @@
+# Inventory used by Semaphore. See README.md in this folder.
+all:
+  vars:
+    ansible_user: learner
+    ansible_python_interpreter: /usr/bin/python3

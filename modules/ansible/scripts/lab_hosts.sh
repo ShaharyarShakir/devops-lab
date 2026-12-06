@@ -149,202 +149,9 @@ get_all_groups() {
 }
 
 
-generate_inventories() {
-  ensure_config
-  local tmp_lab tmp_local tmp_sem
-  tmp_lab="$(mktemp)"; tmp_local="$(mktemp)"; tmp_sem="$(mktemp)"
-  {
-    echo "all:"
-    echo "  vars:"
-    echo "    ansible_user: learner"
-    echo "    ansible_ssh_private_key_file: /run/lab/id_ed25519"
-    echo "    ansible_python_interpreter: /usr/bin/python3"
-    echo "  children:"
-    local group h g has_group
-    while IFS= read -r group; do
-      [[ -z "$group" ]] && continue
-      echo "    ${group}:"
-      echo "      hosts:"
-      while IFS= read -r h; do
-        [[ -z "$h" ]] && continue
-        if [[ "$group" == "linux" ]]; then
-          echo "        ${h}:"
-        else
-          has_group=0
-          while IFS= read -r g; do
-            [[ -z "$g" ]] && continue
-            [[ "$g" == "$group" ]] && { has_group=1; break; }
-          done < <(get_host_groups "$h")
-          (( has_group == 1 )) && echo "        ${h}:"
-        fi
-      done < <(get_all_hosts | sort)
-    done < <(get_all_groups)
-  } > "$tmp_lab"
-
-  {
-    echo "all:"
-    echo "  vars:"
-    echo "    ansible_user: learner"
-    echo "    ansible_ssh_private_key_file: .lab/ssh/id_ed25519"
-    echo "    ansible_python_interpreter: /usr/bin/python3"
-    echo "    ansible_ssh_common_args: \"-o StrictHostKeyChecking=no\""
-    echo "  children:"
-    local group h g has_group port
-    while IFS= read -r group; do
-      [[ -z "$group" ]] && continue
-      echo "    ${group}:"
-      echo "      hosts:"
-      while IFS= read -r h; do
-        [[ -z "$h" ]] && continue
-        port="$(get_host_port "$h")"
-        if [[ "$group" == "linux" ]]; then
-          echo "        ${h}: { ansible_host: 127.0.0.1, ansible_port: ${port} }"
-        else
-          has_group=0
-          while IFS= read -r g; do
-            [[ -z "$g" ]] && continue
-            [[ "$g" == "$group" ]] && { has_group=1; break; }
-          done < <(get_host_groups "$h")
-          (( has_group == 1 )) && echo "        ${h}: { ansible_host: 127.0.0.1, ansible_port: ${port} }"
-        fi
-      done < <(get_all_hosts | sort)
-    done < <(get_all_groups)
-  } > "$tmp_local"
-
-  {
-    echo "all:"
-    echo "  vars:"
-    echo "    ansible_user: learner"
-    echo "    ansible_python_interpreter: /usr/bin/python3"
-    echo "  children:"
-    local group h g has_group
-    while IFS= read -r group; do
-      [[ -z "$group" ]] && continue
-      echo "    ${group}:"
-      echo "      hosts:"
-      while IFS= read -r h; do
-        [[ -z "$h" ]] && continue
-        if [[ "$group" == "linux" ]]; then
-          echo "        ${h}:"
-        else
-          has_group=0
-          while IFS= read -r g; do
-            [[ -z "$g" ]] && continue
-            [[ "$g" == "$group" ]] && { has_group=1; break; }
-          done < <(get_host_groups "$h")
-          (( has_group == 1 )) && echo "        ${h}:"
-        fi
-      done < <(get_all_hosts | sort)
-    done < <(get_all_groups)
-  } > "$tmp_sem"
-
-  mv -f "$tmp_lab" "$INVENTORY_LAB"
-  mv -f "$tmp_local" "$INVENTORY_LOCAL"
-  mv -f "$tmp_sem" "$INVENTORY_SEMAPHORE"
-}
-
-
-generate_compose() {
-  ensure_config
-  local tmp
-  tmp="$(mktemp)"
-  {
-    echo "services:"
-    local h port
-    while IFS= read -r h; do
-      [[ -z "$h" ]] && continue
-      port="$(get_host_port "$h")"
-      cat << COMPOSE_EOF
-  ${h}:
-    build: ../hosts
-    image: ansible-lab-host:local
-    hostname: ${h}
-    environment:
-      LAB_HOSTNAME: ${h}
-    volumes:
-      - ./.lab/ssh/id_ed25519.pub:/run/lab/id_ed25519.pub:ro
-    ports:
-      - "127.0.0.1:${port}:22"
-    networks:
-      - lab
-    restart: unless-stopped
-
-COMPOSE_EOF
-    done < <(get_all_hosts | sort)
-    cat << 'EOF'
-  forge:
-    build: ./docker/ansible
-    image: ansible-lab-forge:local
-    working_dir: /workspace
-    volumes:
-      - .:/workspace
-      - ./.lab/ssh/id_ed25519:/run/lab/id_ed25519:ro
-    networks:
-      - lab
-    entrypoint: ["ansible"]
-
-  control:
-    build: ./docker/control
-    image: localhost/ansible-lab-control:local
-    hostname: control
-    working_dir: /workspace
-    volumes:
-      - .:/workspace
-      - ./.lab/ssh/id_ed25519:/tmp/lab-id_ed25519:ro
-      - ./.lab/ssh/control_ed25519.pub:/run/lab/control_authorized_key.pub:ro
-    ports:
-      - "127.0.0.1:2225:22"
-    networks:
-      - lab
-    restart: unless-stopped
-    entrypoint: ["/usr/local/bin/control-entrypoint"]
-
-  semaphore:
-    image: docker.io/semaphoreui/semaphore:v2.19.12
-    restart: unless-stopped
-    ports:
-      - "127.0.0.1:3000:3000"
-    volumes:
-      - semaphore-data:/var/lib/semaphore
-      - .:/workspace:ro
-    environment:
-      SEMAPHORE_DB_DIALECT: sqlite
-      SEMAPHORE_DB_PATH: /var/lib/semaphore
-      SEMAPHORE_ADMIN: admin
-      SEMAPHORE_ADMIN_NAME: Admin
-      SEMAPHORE_ADMIN_EMAIL: admin@localhost
-      SEMAPHORE_ADMIN_PASSWORD: ${SEMAPHORE_ADMIN_PASSWORD:?Set it in .env}
-      SEMAPHORE_ACCESS_KEY_ENCRYPTION: ${SEMAPHORE_ACCESS_KEY_ENCRYPTION:?Set it in .env}
-    networks:
-      - lab
-  
-  studio:
-    build: ./docker/studio
-    image: localhost/ansible-lab-studio:local
-    restart: unless-stopped
-    user: "0:0"
-    ports:
-      - "127.0.0.1:8443:8443"
-    environment:
-      PASSWORD: ${STUDIO_PASSWORD:?Set it in .env}
-    volumes:
-      - .:/workspace
-      - ./.lab/ssh/id_ed25519:/run/lab-source/id_ed25519:ro
-      - studio-ssh:/run/lab
-    working_dir: /workspace
-    networks:
-      - lab
-
-networks:
-  lab:
-    name: ansible-lab
-
-volumes:
-  semaphore-data:
-  studio-ssh:
-EOF
-  } > "$tmp"
-  mv -f "$tmp" "$COMPOSE_FILE"
+# Generation is ported to the Go CLI.
+regenerate() {
+  "$ROOT/lab" regenerate-inventory >/dev/null
 }
 
 
@@ -382,8 +189,7 @@ cmd_add_host() {
     groups:
       - linux
 EOF
-  generate_inventories
-  generate_compose || true
+  regenerate
   echo "Added host ${name} (port ${port}, user learner, groups [linux])"
   echo "Inventories regenerated."
 }
@@ -423,17 +229,9 @@ cmd_remove_host() {
     { print }
   ' "$HOSTS_CONFIG" > "$tmp"
   mv -f "$tmp" "$HOSTS_CONFIG"
-  generate_inventories
-  generate_compose || true
+  regenerate
   echo "Removed host $name"
   echo "Inventories regenerated."
-}
-
-cmd_regenerate_inventory() {
-  ensure_config
-  generate_inventories
-  generate_compose || true
-  echo "Inventories regenerated from host configuration."
 }
 
 cmd_inventory() {
@@ -449,7 +247,6 @@ main() {
     hosts) cmd_hosts "$@" ;;
     add-host) (($#>=1)) || fail "usage: add-host NAME [--port PORT]"; cmd_add_host "$@" ;;
     remove-host) (($#>=1)) || fail "usage: remove-host NAME"; cmd_remove_host "$@" ;;
-    regenerate-inventory) cmd_regenerate_inventory "$@" ;;
     inventory) cmd_inventory "$@" ;;
     *) fail "unknown command: $cmd" ;;
   esac

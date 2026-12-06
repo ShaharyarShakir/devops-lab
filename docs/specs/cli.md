@@ -1,6 +1,6 @@
 # CLI
 
-The Bash CLI in `modules/ansible/lab` is current. The Go CLI (Cobra + Bubble Tea, in `cli/`) has `doctor`; every other command is still Bash.
+The Bash CLI in `modules/ansible/lab` is current. The Go CLI (Cobra + Bubble Tea, in `cli/`) has `doctor` and `regenerate-inventory`; every other command is still Bash.
 
 `./lab` builds `cli/bin/lab` when it is missing or older than the sources, with `go` or else `nix develop`.
 
@@ -19,7 +19,7 @@ The Bash CLI in `modules/ansible/lab` is current. The Go CLI (Cobra + Bubble Tea
 | `hosts` | List hosts from `.lab/config/hosts.yml` |
 | `add-host NAME [--port PORT]` | Add a host; regenerate inventories and `compose.yml` |
 | `remove-host NAME` | Remove after typing `yes`; regenerate |
-| `regenerate-inventory` | Regenerate inventories and `compose.yml` |
+| `regenerate-inventory` (Go) | Regenerate inventories and `compose.yml` from `hosts.yml` and `templates/`; create `hosts.yml` from the default if missing. Bash `add-host` and `remove-host` call it |
 | `inventory` | Show the inventory graph |
 | `ping`, `facts` | Ping hosts; run `playbooks/01_facts.yml` |
 | `play PLAYBOOK [ARGS...]` | Run a playbook |

@@ -1,0 +1,35 @@
+# Source of truth for lab hosts
+hosts:
+  atlas:
+    port: 2226
+    user: learner
+    groups:
+      - linux
+  beacon:
+    port: 2227
+    user: learner
+    groups:
+      - linux
+      - web
+  ledger:
+    port: 2228
+    user: learner
+    groups:
+      - linux
+      - database
+  vaultbox:
+    port: 2229
+    user: learner
+    groups:
+      - linux
+      - secrets
+
+  zeta-1:
+    port: 2231
+    user: learner
+    groups:
+      - web
+      - cache
+  alpha:
+    port: 2230
+    user: learner
