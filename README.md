@@ -13,6 +13,8 @@ Local-first, Linux-only lab for learning DevOps with real tools. Name and licens
 
 Run `./lab` from the repo root. It forwards to the Ansible module, so paths such as `playbooks/00_ping.yml` are relative to `modules/ansible/`.
 
+`./lab doctor` runs the Go CLI, which is built on first use and needs Go or Nix (with flakes).
+
 Compose needs `modules/ansible/.env` (not tracked) with `SEMAPHORE_ADMIN_PASSWORD`, `SEMAPHORE_ACCESS_KEY_ENCRYPTION` and `STUDIO_PASSWORD`.
 
 ```bash

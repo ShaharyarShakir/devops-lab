@@ -73,6 +73,31 @@ run_lab_hosts() {
   bash "$LAB_HOSTS_SH" "$@"
 }
 
+# Run a command that has been ported to the Go CLI in cli/.
+# The binary is built outside the check of the host: it must see the user's PATH.
+run_go() {
+  local repo bin
+  repo="$(cd -- "$ROOT/../.." && pwd)"
+  bin="$repo/cli/bin/lab"
+
+  if [[ ! -x "$bin" ]] ||
+    [[ -n "$(find "$repo/cli" "$repo/flake.lock" -type f -not -path "$repo/cli/bin/*" -newer "$bin")" ]]; then
+    if command -v go >/dev/null 2>&1; then
+      go -C "$repo/cli" build -o bin/lab ./cmd/lab ||
+        fail 'building the lab CLI failed; see the Go output above, or run: nix develop'
+    elif command -v nix >/dev/null 2>&1; then
+      nix develop "$repo" --command go -C "$repo/cli" build -o bin/lab ./cmd/lab ||
+        fail 'building the lab CLI failed; see the output above (Nix needs the flakes feature enabled)'
+    else
+      fail 'Go or Nix is required to build the lab CLI; install one of them'
+    fi
+    # go leaves an unchanged binary untouched; mark it as up to date.
+    touch "$bin"
+  fi
+
+  exec "$bin" "$@"
+}
+
 # Remove only this project's containers, including any leftover
 # one-shot forge container. Do not remove images or named volumes.
 remove_project_containers() {
@@ -154,20 +179,7 @@ fi
 
 case "$cmd" in
   doctor)
-    printf 'OS: '
-    if [[ -r /etc/os-release ]]; then
-      . /etc/os-release
-      echo "${PRETTY_NAME:-Linux}"
-    else
-      echo Linux
-    fi
-
-    for tool in podman podman-compose ssh ssh-keygen; do
-      command -v "$tool" || true
-    done
-
-    podman info --format 'Rootless={{.Host.Security.Rootless}}' 2>/dev/null || true
-    check
+    run_go doctor "$@"
     ;;
 
   up)
