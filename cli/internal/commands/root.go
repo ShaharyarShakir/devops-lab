@@ -34,6 +34,6 @@ func New() *cobra.Command {
 	root.SetFlagErrorFunc(func(_ *cobra.Command, err error) error {
 		return fmt.Errorf("%w; %s", err, helpHint)
 	})
-	root.AddCommand(newDoctor(), newRegenerateInventory())
+	root.AddCommand(newDoctor(), newRegenerateInventory(), newRemoveHost())
 	return root
 }

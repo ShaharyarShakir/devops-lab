@@ -1,6 +1,8 @@
 package labhosts
 
 import (
+	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -46,5 +48,107 @@ func TestParseErrors(t *testing.T) {
 				t.Fatalf("got %v, want an error containing %q", err, c.want)
 			}
 		})
+	}
+}
+
+func writeConfig(t *testing.T, content string) string {
+	t.Helper()
+	root := t.TempDir()
+	path := filepath.Join(root, ConfigPath)
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return root
+}
+
+func readConfig(t *testing.T, root string) string {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join(root, ConfigPath))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
+}
+
+// The default configuration, as in templates/hosts.yml.
+const defaultConfig = `# Source of truth for lab hosts
+hosts:
+  atlas:
+    port: 2226
+    user: learner
+    groups:
+      - linux
+  beacon:
+    port: 2227
+    user: learner
+    groups:
+      - linux
+      - web
+  ledger:
+    port: 2228
+    user: learner
+    groups:
+      - linux
+      - database
+  vaultbox:
+    port: 2229
+    user: learner
+    groups:
+      - linux
+      - secrets
+`
+
+// The Bash remove-host left the removed host's groups behind, attached to
+// the previous host. Removal must take the whole host away.
+func TestRemoveHostRemovesGroups(t *testing.T) {
+	root := writeConfig(t, defaultConfig)
+	if err := RemoveHost(root, "vaultbox"); err != nil {
+		t.Fatal(err)
+	}
+	want := strings.Replace(defaultConfig, "  vaultbox:\n    port: 2229\n    user: learner\n    groups:\n      - linux\n      - secrets\n", "", 1)
+	if got := readConfig(t, root); got != want {
+		t.Errorf("got:\n%s\nwant:\n%s", got, want)
+	}
+}
+
+func TestRemoveHostKeepsComments(t *testing.T) {
+	root := writeConfig(t, "# top\nhosts:\n  # first\n  a:\n    port: 2230 # web\n  b:\n    port: 2231\n")
+	if err := RemoveHost(root, "b"); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := readConfig(t, root), "# top\nhosts:\n  # first\n  a:\n    port: 2230 # web\n"; got != want {
+		t.Errorf("got:\n%s\nwant:\n%s", got, want)
+	}
+}
+
+func TestRemoveHostErrors(t *testing.T) {
+	root := writeConfig(t, defaultConfig)
+	if err := RemoveHost(root, "nope"); err == nil || !strings.Contains(err.Error(), "nope does not exist") {
+		t.Fatalf("got %v", err)
+	}
+	if got := readConfig(t, root); got != defaultConfig {
+		t.Errorf("file changed after an error")
+	}
+	// Never write a file that the next command cannot read.
+	bad := defaultConfig + "  broken:\n    groups: [web]\n"
+	root = writeConfig(t, bad)
+	if err := RemoveHost(root, "atlas"); err == nil || !strings.Contains(err.Error(), "broken has no port") {
+		t.Fatalf("got %v", err)
+	}
+	if got := readConfig(t, root); got != bad {
+		t.Errorf("file changed after an error")
+	}
+}
+
+func TestRemoveLastHost(t *testing.T) {
+	root := writeConfig(t, "hosts:\n  a:\n    port: 2230\n")
+	if err := RemoveHost(root, "a"); err != nil {
+		t.Fatal(err)
+	}
+	if hosts, err := Load(root); err != nil || len(hosts) != 0 {
+		t.Errorf("got %v, %v", hosts, err)
 	}
 }
