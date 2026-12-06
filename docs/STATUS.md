@@ -10,6 +10,7 @@ Read at session start; update at the end. Last updated: 2026-12-06.
 - Claude skills, `.claude/settings.json`, `CONTRIBUTING.md`.
 - Go CLI skeleton and Nix dev shell.
 - `doctor` ported to Go; test gate passed.
+- Worktrees now use Worktrunk (`wt switch -c`); sibling path `../<repo>.<branch>`.
 - `regenerate-inventory` ported to Go, with templates in `modules/ansible/templates/`; test gate passed.
 - `remove-host` ported to Go; fixes the `hosts.yml` corruption.
 - `add-host` ported to Go; no longer picks ports of lab services (2225, 3000, 8443).

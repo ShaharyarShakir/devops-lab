@@ -23,7 +23,9 @@
       "Bash(gh pr create *)",
       "Bash(gh pr view *)",
       "Read(../devops-lab-*/**)",
-      "Edit(../devops-lab-*/**)"
+      "Edit(../devops-lab-*/**)",
+      "Read(../devops-lab.*/**)",
+      "Edit(../devops-lab.*/**)"
     ],
     "deny": [
       "Bash(gh pr merge *)",
