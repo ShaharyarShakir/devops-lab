@@ -14,6 +14,7 @@ Read at session start; update at the end. Last updated: 2026-12-06.
 - `remove-host` ported to Go; fixes the `hosts.yml` corruption.
 - `add-host` ported to Go; no longer picks ports of lab services (2225, 3000, 8443).
 - `hosts` ported to Go; `up`, `studio` and `shell` read it.
+- `inventory` ported to Go; passes arguments and exit status on. `scripts/lab_hosts.sh` deleted.
 
 ## In progress
 
@@ -21,10 +22,9 @@ Read at session start; update at the end. Last updated: 2026-12-06.
 
 ## Next
 
-1. Port `inventory`; then delete `scripts/lab_hosts.sh`.
-2. Tier detection in `doctor` (needs the decisions in `docs/specs/tiers.md`).
-3. Tool audit research (separate pass).
-4. v0.1: rest of the Go CLI, `lab watch` + 10 exercises, containers and Terraform/Floci modules, CI.
+1. Port the next command (`version`, `status`, `ping`, `facts`, `play`, the `ansible*` passthrough, `lint`, `exec` can reuse `internal/compose`), or tier detection in `doctor` (needs the decisions in `docs/specs/tiers.md`).
+2. Tool audit research (separate pass).
+3. v0.1: rest of the Go CLI, `lab watch` + 10 exercises, containers and Terraform/Floci modules, CI.
 
 ## Known problems
 

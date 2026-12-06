@@ -19,5 +19,4 @@ Needs `.env` here (see [README](../../README.md)). All must pass before and afte
 
 - `up`, `status` and `ping` fail without `.env`.
 - `down` and `reset` filter on `ansible-lab_`, but the Compose project name comes from the folder name.
-- `scripts/lab_hosts.sh` has a hardcoded `/nix/store` fallback path.
 - `tests/test_hosts_management.bats` is empty.

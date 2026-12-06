@@ -11,9 +11,6 @@ COMPOSE=(podman-compose -f compose.yml)
 INVENTORY="inventory/lab/hosts.yml"
 PROJECT_PREFIX="ansible-lab_"
 NETWORK_NAME="ansible-lab"
-HOSTS_CONFIG_DIR="$ROOT/.lab/config"
-HOSTS_CONFIG="$HOSTS_CONFIG_DIR/hosts.yml"
-LAB_HOSTS_SH="$ROOT/scripts/lab_hosts.sh"
 
 fail() {
   printf 'error: %s\n' "$*" >&2
@@ -69,8 +66,15 @@ run_forge_tool() {
     --entrypoint "$tool" forge "$@"
 }
 
-run_lab_hosts() {
-  bash "$LAB_HOSTS_SH" "$@"
+# Print the managed host names; the original four if listing them fails.
+lab_host_names() {
+  local -a names=()
+  mapfile -t names < <("$ROOT/lab" hosts 2>/dev/null | awk '/^\s*[a-z0-9][a-z0-9-]*\s+port=/{print $1}' | sort || true)
+  if ((${#names[@]})); then
+    printf '%s\n' "${names[@]}"
+  else
+    printf '%s\n' atlas beacon ledger vaultbox
+  fi
 }
 
 # Run a command that has been ported to the Go CLI in cli/.
@@ -185,18 +189,8 @@ case "$cmd" in
   up)
     check
     keygen
-    # Start all managed hosts from host configuration if possible, fallback to original four
-    if [[ -f "$LAB_HOSTS_SH" ]]; then
-      _hosts=()
-      mapfile -t _hosts < <("$ROOT/lab" hosts 2>/dev/null | awk '/^\s*[a-z0-9][a-z0-9-]*\s+port=/{print $1}' | sort || true)
-      if ((${#_hosts[@]})); then
-        "${COMPOSE[@]}" up -d --build "${_hosts[@]}"
-      else
-        "${COMPOSE[@]}" up -d --build atlas beacon ledger vaultbox
-      fi
-    else
-      "${COMPOSE[@]}" up -d --build atlas beacon ledger vaultbox
-    fi
+    mapfile -t _hosts < <(lab_host_names)
+    "${COMPOSE[@]}" up -d --build "${_hosts[@]}"
     "${COMPOSE[@]}" ps
     ;;
 
@@ -204,17 +198,8 @@ case "$cmd" in
     check
     keygen
     ensure_studio_password
-    if [[ -f "$LAB_HOSTS_SH" ]]; then
-      _hosts=()
-      mapfile -t _hosts < <("$ROOT/lab" hosts 2>/dev/null | awk '/^\s*[a-z0-9][a-z0-9-]*\s+port=/{print $1}' | sort || true)
-      if ((${#_hosts[@]})); then
-        "${COMPOSE[@]}" up -d --build "${_hosts[@]}" studio
-      else
-        "${COMPOSE[@]}" up -d --build atlas beacon ledger vaultbox studio
-      fi
-    else
-      "${COMPOSE[@]}" up -d --build atlas beacon ledger vaultbox studio
-    fi
+    mapfile -t _hosts < <(lab_host_names)
+    "${COMPOSE[@]}" up -d --build "${_hosts[@]}" studio
     "${COMPOSE[@]}" ps
     echo
     echo 'Studio:    http://127.0.0.1:8443'
@@ -258,13 +243,7 @@ case "$cmd" in
     ;;
 
   inventory)
-    if [[ -f "$LAB_HOSTS_SH" ]]; then
-      run_lab_hosts inventory "$@"
-    else
-      run_forge_tool ansible-inventory \
-        -i "$INVENTORY" \
-        --graph "$@"
-    fi
+    run_go inventory "$@"
     ;;
 
   lint)
@@ -291,7 +270,7 @@ case "$cmd" in
     host="${1:-}"
 
     port=""
-    if [[ -n "$host" && -f "$LAB_HOSTS_SH" ]]; then
+    if [[ -n "$host" ]]; then
       port=$("$ROOT/lab" hosts 2>/dev/null | awk -v h="$host" '$1==h{for(i=1;i<=NF;i++){if($i ~ /^port=/){sub(/^port=/,"",$i); print $i; exit}}}' || true)
     fi
     if [[ -z "$port" ]]; then
