@@ -14,7 +14,7 @@ cp "$CONFIG" "$BACKUP"
 
 ./lab regenerate-inventory >/dev/null 2>&1
 
-bash "$ROOT/scripts/lab_hosts.sh" add-host testnode >/dev/null 2>&1
+./lab add-host testnode >/dev/null 2>&1
 ./lab hosts | grep -q testnode || exit 1
 
 ./lab regenerate-inventory >/dev/null 2>&1

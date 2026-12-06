@@ -44,16 +44,6 @@ YAML
   fi
 }
 
-validate_hostname() {
-  local name="$1"
-  if [[ ! "$name" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?$ ]]; then
-    fail "Invalid host name: $name"
-  fi
-  if ((${#name} > 63)); then
-    fail "Invalid host name (too long): $name"
-  fi
-}
-
 get_host_port() {
   local name="$1"
   awk -v h="$name" '
@@ -80,56 +70,6 @@ get_all_hosts() {
   ' "$HOSTS_CONFIG" | grep -v '^$' | sort -u
 }
 
-host_exists() {
-  local name="$1" h
-  while IFS= read -r h; do
-    [[ -z "$h" ]] && continue
-    [[ "$h" == "$name" ]] && return 0
-  done < <(get_all_hosts)
-  return 1
-}
-
-get_used_ports() {
-  awk '
-    /^[[:space:]]*port:[[:space:]]*/ {
-      line=$0; sub(/^[[:space:]]*port:[[:space:]]*/, "", line); gsub(/#.*/, "", line);
-      gsub(/[[:space:]]+$/, "", line); gsub(/[[:space:]]+/, "", line);
-      if (line ~ /^[0-9]+$/) print line
-    }
-  ' "$HOSTS_CONFIG" | sort -u
-}
-
-allocate_port() {
-  local preferred="${1:-}"
-  if [[ -n "$preferred" ]]; then
-    local used
-    while IFS= read -r used; do
-      [[ -z "$used" ]] && continue
-      [[ "$used" == "$preferred" ]] && fail "Port $preferred already in use"
-    done < <(get_used_ports)
-    if (( preferred < 1 || preferred > 65535 )); then fail "Invalid port: $preferred"; fi
-    echo "$preferred"; return
-  fi
-  local p used is_used
-  for p in {2230..2299}; do
-    is_used=0
-    while IFS= read -r used; do
-      [[ -z "$used" ]] && continue
-      [[ "$used" == "$p" ]] && { is_used=1; break; }
-    done < <(get_used_ports)
-    (( is_used == 0 )) && { echo "$p"; return; }
-  done
-  for p in {2226..9999}; do
-    is_used=0
-    while IFS= read -r used; do
-      [[ -z "$used" ]] && continue
-      [[ "$used" == "$p" ]] && { is_used=1; break; }
-    done < <(get_used_ports)
-    (( is_used == 0 )) && { echo "$p"; return; }
-  done
-  fail "No available ports"
-}
-
 get_host_groups() {
   local name="$1"
   awk -v h="$name" '
@@ -144,17 +84,6 @@ get_host_groups() {
   ' "$HOSTS_CONFIG"
 }
 
-get_all_groups() {
-  { echo "linux"; awk '/^[[:space:]]*-[[:space:]]*/ { gsub(/^[[:space:]]*-[[:space:]]*/,"",$0); gsub(/[[:space:]]+$/,"",$0); gsub(/#.*/,"",$0); if($0!="") print $0 }' "$HOSTS_CONFIG"; } | grep -v '^$' | sort -u
-}
-
-
-# Generation is ported to the Go CLI.
-regenerate() {
-  "$ROOT/lab" regenerate-inventory >/dev/null
-}
-
-
 cmd_hosts() {
   ensure_config
   echo "Lab hosts:"
@@ -165,33 +94,6 @@ cmd_hosts() {
     groups="$(get_host_groups "$h" | tr '\n' ',' | sed 's/,$//')"
     printf '  %s\tport=%s\tuser=%s\tgroups=[%s]\n' "$h" "$port" "learner" "$groups"
   done < <(get_all_hosts | sort)
-}
-
-cmd_add_host() {
-  ensure_config
-  local name="$1"; shift || true
-  local port=""
-  while (($#)); do
-    case "$1" in
-      --port) shift; port="${1:-}"; shift || true ;;
-      *) shift || true ;;
-    esac
-  done
-  validate_hostname "$name"
-  host_exists "$name" && fail "host $name already exists"
-  port="$(allocate_port "$port")"
-  mkdir -p "$CONFIG_DIR"
-  cat >> "$HOSTS_CONFIG" << EOF
-
-  ${name}:
-    port: ${port}
-    user: learner
-    groups:
-      - linux
-EOF
-  regenerate
-  echo "Added host ${name} (port ${port}, user learner, groups [linux])"
-  echo "Inventories regenerated."
 }
 
 cmd_inventory() {
@@ -205,7 +107,6 @@ main() {
   if (($#)); then shift; fi
   case "$cmd" in
     hosts) cmd_hosts "$@" ;;
-    add-host) (($#>=1)) || fail "usage: add-host NAME [--port PORT]"; cmd_add_host "$@" ;;
     inventory) cmd_inventory "$@" ;;
     *) fail "unknown command: $cmd" ;;
   esac
