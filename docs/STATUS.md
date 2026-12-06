@@ -12,6 +12,7 @@ Read at session start; update at the end. Last updated: 2026-12-06.
 - `doctor` ported to Go; test gate passed.
 - `regenerate-inventory` ported to Go, with templates in `modules/ansible/templates/`; test gate passed.
 - `remove-host` ported to Go; fixes the `hosts.yml` corruption.
+- `add-host` ported to Go; no longer picks ports of lab services (2225, 3000, 8443).
 
 ## In progress
 
@@ -19,7 +20,7 @@ Read at session start; update at the end. Last updated: 2026-12-06.
 
 ## Next
 
-1. Port `add-host`, `hosts` and `inventory`; then delete `scripts/lab_hosts.sh`.
+1. Port `hosts` and `inventory`; then delete `scripts/lab_hosts.sh`.
 2. Tier detection in `doctor` (needs the decisions in `docs/specs/tiers.md`).
 3. Tool audit research (separate pass).
 4. v0.1: rest of the Go CLI, `lab watch` + 10 exercises, containers and Terraform/Floci modules, CI.
