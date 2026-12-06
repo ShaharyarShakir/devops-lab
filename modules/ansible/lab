@@ -188,7 +188,7 @@ case "$cmd" in
     # Start all managed hosts from host configuration if possible, fallback to original four
     if [[ -f "$LAB_HOSTS_SH" ]]; then
       _hosts=()
-      mapfile -t _hosts < <(bash "$LAB_HOSTS_SH" hosts 2>/dev/null | awk '/^\s*[a-z0-9][a-z0-9-]*\s+port=/{print $1}' | sort || true)
+      mapfile -t _hosts < <("$ROOT/lab" hosts 2>/dev/null | awk '/^\s*[a-z0-9][a-z0-9-]*\s+port=/{print $1}' | sort || true)
       if ((${#_hosts[@]})); then
         "${COMPOSE[@]}" up -d --build "${_hosts[@]}"
       else
@@ -206,7 +206,7 @@ case "$cmd" in
     ensure_studio_password
     if [[ -f "$LAB_HOSTS_SH" ]]; then
       _hosts=()
-      mapfile -t _hosts < <(bash "$LAB_HOSTS_SH" hosts 2>/dev/null | awk '/^\s*[a-z0-9][a-z0-9-]*\s+port=/{print $1}' | sort || true)
+      mapfile -t _hosts < <("$ROOT/lab" hosts 2>/dev/null | awk '/^\s*[a-z0-9][a-z0-9-]*\s+port=/{print $1}' | sort || true)
       if ((${#_hosts[@]})); then
         "${COMPOSE[@]}" up -d --build "${_hosts[@]}" studio
       else
@@ -272,7 +272,7 @@ case "$cmd" in
     ;;
 
   hosts)
-    run_lab_hosts hosts "$@"
+    run_go hosts "$@"
     ;;
 
   add-host)
@@ -292,7 +292,7 @@ case "$cmd" in
 
     port=""
     if [[ -n "$host" && -f "$LAB_HOSTS_SH" ]]; then
-      port=$(bash "$LAB_HOSTS_SH" hosts 2>/dev/null | awk -v h="$host" '$1==h{for(i=1;i<=NF;i++){if($i ~ /^port=/){sub(/^port=/,"",$i); print $i; exit}}}' || true)
+      port=$("$ROOT/lab" hosts 2>/dev/null | awk -v h="$host" '$1==h{for(i=1;i<=NF;i++){if($i ~ /^port=/){sub(/^port=/,"",$i); print $i; exit}}}' || true)
     fi
     if [[ -z "$port" ]]; then
       case "$host" in
