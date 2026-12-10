@@ -18,6 +18,7 @@ Read at session start; update at the end. Last updated: 2026-12-10.
 - `inventory` ported to Go; passes arguments and exit status on. `scripts/lab_hosts.sh` deleted.
 - Shared compose and SSH key helpers in `internal/compose`.
 - `version` ported to Go.
+- `status` ported to Go.
 
 ## In progress
 

@@ -11,7 +11,7 @@ The Bash CLI in `modules/ansible/lab` is current. The Go CLI (Cobra + Bubble Tea
 | `doctor` (Go) | Print OS and tool paths; require podman and podman-compose |
 | `up` | Create the SSH key if missing; build and start managed hosts |
 | `studio` | Start hosts and browser VS Code on 127.0.0.1:8443; generate `STUDIO_PASSWORD` |
-| `status` | Compose service status |
+| `status` (Go) | Compose service status |
 | `down` | Remove lab containers and network; keep volumes and keys |
 | `reset` | `down`, then delete the lab SSH key |
 | `version` (Go) | First line of `VERSION` |

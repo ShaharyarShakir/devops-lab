@@ -208,8 +208,7 @@ case "$cmd" in
     ;;
 
   status)
-    check
-    "${COMPOSE[@]}" ps
+    run_go status "$@"
     ;;
 
   ping)
