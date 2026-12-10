@@ -75,7 +75,7 @@ Maintenance and license status of every tool. Filled from research passes. Rows 
 - Both support Actions workflows. TODO(verify): telemetry (neither is known to send any; check config defaults), rootless Podman (runners need a Docker-compatible socket from `podman system service`), and idle RAM on each.
 - Recommendation: Forgejo, for community governance and an LTS line. Gitea is the fallback if the project wants a permissive license. Switching is cheap, since both use the same workflow syntax. The decision stays with the owner.
 - act and gitlab-ci-local run workflows locally, with no server. Jenkins is optional.
-- The Gitea release page lists `jenkins-2.592.1-rc` as the newest tag. Jenkins 2.594 is the latest stable weekly.
+- Jenkins 2.594 is the latest weekly release. GitHub also lists a `2.592.1-rc` LTS candidate as the newest tag.
 
 ## 4 IaC
 
