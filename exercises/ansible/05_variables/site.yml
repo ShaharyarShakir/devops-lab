@@ -1,0 +1,13 @@
+# site.yml must write "port=8080" to /tmp/lab-ex05 on beacon, using a variable.
+---
+- name: Exercise
+  hosts: beacon
+  gather_facts: false
+  vars:
+    web_port: 8080
+  tasks:
+    - name: Write the configuration
+      ansible.builtin.copy:
+        dest: /tmp/lab-ex05
+        content: "port={{ http_port }}\n"
+        mode: "0644"

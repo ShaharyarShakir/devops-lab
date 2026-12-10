@@ -1,0 +1,11 @@
+# site.yml must write /etc/lab-ex04 on atlas. Only root may write to /etc.
+---
+- name: Exercise
+  hosts: atlas
+  gather_facts: false
+  tasks:
+    - name: Write the system marker
+      ansible.builtin.copy:
+        dest: /etc/lab-ex04
+        content: "managed\n"
+        mode: "0644"

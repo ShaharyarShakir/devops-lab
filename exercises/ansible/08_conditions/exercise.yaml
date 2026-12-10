@@ -1,0 +1,18 @@
+apiVersion: lab/v1alpha1
+title: Right task, wrong host
+difficulty: medium
+type: fix-config
+requires: [ansible]
+teardown:
+  - "ansible linux -m file -a 'path=/tmp/lab-ex08 state=absent'"
+checks:
+  - run: "ansible linux -m file -a 'path=/tmp/lab-ex08 state=absent' && ansible-playbook site.yml"
+    fail: "The playbook fails; read the error."
+  - run: "ansible database -m shell -a 'test -f /tmp/lab-ex08'"
+    fail: "A database host is missing /tmp/lab-ex08."
+  - run: "ansible linux:!database -m shell -a 'test ! -e /tmp/lab-ex08'"
+    fail: "A host outside the database group got /tmp/lab-ex08."
+hints:
+  - "See which hosts are in which group: ./lab inventory."
+  - "Look at the when condition."
+docs: https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_conditionals.html

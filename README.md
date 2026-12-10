@@ -23,3 +23,11 @@ Compose needs `modules/ansible/.env` (not tracked) with `SEMAPHORE_ADMIN_PASSWOR
 ./lab ping
 ./lab play playbooks/00_ping.yml
 ```
+
+## Exercises
+
+Fix broken Ansible on real hosts:
+
+    ./lab watch
+
+It copies the current exercise to `workspace/`, then checks it every time you save. See also `./lab list`, `./lab hint` and `./lab reset <exercise>`.

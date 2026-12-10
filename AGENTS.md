@@ -16,7 +16,7 @@ Full plan (labs, tools, architecture, roadmap): [docs/PLANNING.md](docs/PLANNING
 
 ## Current state
 
-A working Podman Ansible lab: four Ubuntu SSH hosts and a Go CLI (Cobra; Bubble Tea later) run through `./lab`. See [cli/AGENTS.md](cli/AGENTS.md). No exercises or tiers yet.
+A working Podman Ansible lab: four Ubuntu SSH hosts and a Go CLI (Cobra; Bubble Tea later) run through `./lab`. See [cli/AGENTS.md](cli/AGENTS.md). `lab doctor` detects the tier; `lab watch` runs the Ansible exercises.
 
 ## Decisions
 
@@ -72,7 +72,7 @@ A working Podman Ansible lab: four Ubuntu SSH hosts and a Go CLI (Cobra; Bubble 
 | `modules/ansible/` | The Ansible lab |
 | `modules/hosts/` | Reusable Ubuntu SSH host image |
 | `cli/` | Go CLI |
-| `exercises/` | Learn-mode exercises (none yet) |
+| `exercises/`, `solutions/` | Learn-mode exercises and their solutions |
 | `docs/` | Plan, specs, decisions, status, glossary, tool audit |
 
 Planned: `workspace/` (learner projects).

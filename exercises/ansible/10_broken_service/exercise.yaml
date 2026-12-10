@@ -1,0 +1,18 @@
+apiVersion: lab/v1alpha1
+title: The app cannot read its config
+difficulty: medium
+type: fix-live
+requires: [ansible]
+setup:
+  - "ansible atlas -b -m shell -a 'mkdir -p /etc/lab-ex10 && echo listen=8080 > /etc/lab-ex10/app.conf && chmod 0755 /etc/lab-ex10 && chmod 0600 /etc/lab-ex10/app.conf'"
+teardown:
+  - "ansible atlas -b -m file -a 'path=/etc/lab-ex10 state=absent'"
+checks:
+  - run: "ansible-playbook repair.yml"
+    fail: "repair.yml fails; read the error."
+  - run: "ansible atlas -m command -a \"cat /etc/lab-ex10/app.conf\""
+    fail: "The learner user still cannot read /etc/lab-ex10/app.conf on atlas."
+hints:
+  - "Look at the file: ./lab ansible atlas -b -m command -a \"ls -l /etc/lab-ex10\""
+  - "Its mode lets only root read it."
+docs: https://docs.ansible.com/ansible/latest/collections/ansible/builtin/file_module.html

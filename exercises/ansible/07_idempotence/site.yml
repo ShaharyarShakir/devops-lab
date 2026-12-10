@@ -1,0 +1,9 @@
+# Running site.yml again must change nothing. /tmp/lab-ex07 on beacon
+# must hold the line "allow app" exactly once.
+---
+- name: Exercise
+  hosts: beacon
+  gather_facts: false
+  tasks:
+    - name: Allow the app host
+      ansible.builtin.shell: echo "allow app" >> /tmp/lab-ex07

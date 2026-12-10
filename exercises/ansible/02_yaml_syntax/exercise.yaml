@@ -1,0 +1,16 @@
+apiVersion: lab/v1alpha1
+title: Repair the YAML
+difficulty: easy
+type: fix-config
+requires: [ansible]
+teardown:
+  - "ansible atlas -m file -a 'path=/tmp/lab-ex02 state=absent'"
+checks:
+  - run: "ansible-playbook site.yml --syntax-check"
+    fail: "The playbook is not valid YAML. The error shows the line."
+  - run: "ansible atlas -m file -a 'path=/tmp/lab-ex02 state=absent' && ansible-playbook site.yml && ansible atlas -m shell -a 'test -d /tmp/lab-ex02'"
+    fail: "The playbook must create the directory /tmp/lab-ex02 on atlas."
+hints:
+  - "YAML is sensitive to indentation."
+  - "Keys of the same module must start in the same column."
+docs: https://docs.ansible.com/ansible/latest/reference_appendices/YAMLSyntax.html

@@ -1,0 +1,14 @@
+apiVersion: lab/v1alpha1
+title: Fix the failing ping
+difficulty: easy
+type: fix-config
+requires: [ansible]
+checks:
+  - run: "ansible -i inventory.yml all -m ping"
+    fail: "A host does not answer. Read the error and check inventory.yml."
+  - run: "test \"$(ansible -i inventory.yml all --list-hosts | grep -cE 'atlas|beacon')\" = 2"
+    fail: "inventory.yml must still list both atlas and beacon."
+hints:
+  - "Which host fails? The error names it."
+  - "Compare the settings of the two hosts."
+docs: https://docs.ansible.com/ansible/latest/inventory_guide/intro_inventory.html

@@ -1,0 +1,16 @@
+apiVersion: lab/v1alpha1
+title: Permission denied
+difficulty: easy
+type: fix-config
+requires: [ansible]
+teardown:
+  - "ansible atlas -b -m file -a 'path=/etc/lab-ex04 state=absent'"
+checks:
+  - run: "ansible atlas -b -m file -a 'path=/etc/lab-ex04 state=absent' && ansible-playbook site.yml"
+    fail: "The playbook fails. Which user is it running as?"
+  - run: "ansible atlas -m shell -a 'test -f /etc/lab-ex04'"
+    fail: "/etc/lab-ex04 must exist on atlas."
+hints:
+  - "The learner user cannot write to /etc."
+  - "Look up privilege escalation: become."
+docs: https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_privilege_escalation.html

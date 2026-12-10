@@ -39,3 +39,4 @@ jobs:
       - run: nix develop ../.. -c ./lab ping
       - run: nix develop ../.. -c ./lab play playbooks/00_ping.yml
       - run: nix develop ../.. -c bash tests/test_hosts_management.sh
+      - run: nix develop ../.. -c bash tests/test_exercises.sh
