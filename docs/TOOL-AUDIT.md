@@ -1,6 +1,6 @@
 # Tool audit
 
-Maintenance and license status of every tool. Filled from a separate research pass; nothing here is verified yet.
+Maintenance and license status of every tool. Filled from research passes. Rows with a date were checked against GitHub's latest release and license data on 2026-12-10; the rest are unverified.
 
 - Verdict: `KEEP`, `WATCH`, `REPLACE`, or `unverified`.
 - `-` means not researched. Listed alternatives are candidates from the plan, not recommendations.
@@ -15,7 +15,7 @@ Maintenance and license status of every tool. Filled from a separate research pa
 | Cobra | - | - | unverified | - |
 | Bubble Tea | - | - | unverified | - |
 | Nix | - | - | unverified | - |
-| podman-compose | - | - | unverified | - |
+| podman-compose | v1.6.0 (2026-06-03) | GPL-2.0 | KEEP | Docker Compose |
 | code-server | - | - | unverified | - |
 | Ubuntu base image | - | - | unverified | - |
 
@@ -45,12 +45,17 @@ Maintenance and license status of every tool. Filled from a separate research pa
 
 | Tool | Latest release | License | Verdict | Alternative |
 | --- | --- | --- | --- | --- |
-| Podman | - | - | unverified | - |
-| Docker | - | - | unverified | - |
-| Buildah | - | - | unverified | - |
-| Compose | - | - | unverified | - |
-| local registry | - | - | unverified | - |
-| Dive | - | - | unverified | - |
+| Podman | v6.2.1 (2026-11-24) | Apache-2.0 | KEEP | - |
+| Docker | Engine 29.10.1 (2026-11-24) | Apache-2.0 | KEEP | - |
+| Buildah | v1.46.1 (2026-11-11) | Apache-2.0 | KEEP | - |
+| Compose | v5.8.1 (2026-11-27) | Apache-2.0 | KEEP | podman-compose |
+| local registry | Distribution v3.1.4 (2026-12-08) | Apache-2.0 | KEEP | zot v2.1.24 (Apache-2.0) |
+| Dive | v0.13.1 (2025-03-29) | MIT | WATCH | - |
+
+- Podman 6 drops cgroups v1, CNI, slirp4netns, iptables and BoltDB. Support 5.8 LTS (ends 2027-06-07) as well.
+- podman-compose is GPL-2.0. We only run it, never link or vendor it.
+- Dive has had no release since 2025-03, though its repository is active. Keep it optional.
+- Docker means Docker Engine. Docker Desktop is not used.
 
 ## 3 CI/CD
 
