@@ -31,14 +31,16 @@ Read at session start; update at the end. Last updated: 2026-12-10.
 - `doctor` detects the hardware tier.
 - Learn mode: `watch`, `list`, `verify`, `hint`, `reset <exercise>`; 10 Ansible exercises, proven in CI.
 
+- Tool audit: containers tools.
+
 ## In progress
 
 - Nothing.
 
 ## Next
 
-1. Tool audit research (separate pass).
-2. v0.1: containers and Terraform/Floci modules.
+1. v0.1: containers module, then Terraform/Floci module.
+2. Tool audit research for the remaining tools.
 
 ## Known problems
 
