@@ -14,7 +14,7 @@ The Bash CLI in `modules/ansible/lab` is current. The Go CLI (Cobra + Bubble Tea
 | `status` | Compose service status |
 | `down` | Remove lab containers and network; keep volumes and keys |
 | `reset` | `down`, then delete the lab SSH key |
-| `version` | First line of `VERSION` |
+| `version` (Go) | First line of `VERSION` |
 | `help`, `-h`, `--help` | Usage |
 | `hosts` (Go) | List hosts from `.lab/config/hosts.yml` |
 | `add-host NAME [--port PORT]` (Go) | Add a host in `linux`; regenerate inventories and `compose.yml`. Never takes a port of another host or lab service |
