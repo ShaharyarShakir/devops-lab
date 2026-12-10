@@ -1,6 +1,6 @@
 # CLI
 
-The Bash CLI in `modules/ansible/lab` is current. The Go CLI (Cobra + Bubble Tea, in `cli/`) has the commands marked (Go); every other command is still Bash.
+The Bash CLI in `modules/ansible/lab` is current. The Go CLI (Cobra + Bubble Tea, in `cli/`) has the commands marked (Go); only `help` is still Bash.
 
 `./lab` builds `cli/bin/lab` when it is missing or older than the sources, with `go` or else `nix develop`.
 
@@ -9,8 +9,8 @@ The Bash CLI in `modules/ansible/lab` is current. The Go CLI (Cobra + Bubble Tea
 | Command | Does |
 | --- | --- |
 | `doctor` (Go) | Print OS and tool paths; require podman and podman-compose |
-| `up` | Create the SSH key if missing; build and start managed hosts |
-| `studio` | Start hosts and browser VS Code on 127.0.0.1:8443; generate `STUDIO_PASSWORD` |
+| `up` (Go) | Create the SSH key if missing; build and start managed hosts |
+| `studio` (Go) | Start hosts and browser VS Code on 127.0.0.1:8443; generate `STUDIO_PASSWORD` |
 | `status` (Go) | Compose service status |
 | `down` (Go) | Remove lab containers and network; keep volumes and keys |
 | `reset` (Go) | `down`, then delete the lab SSH key |

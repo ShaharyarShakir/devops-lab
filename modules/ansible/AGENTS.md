@@ -15,7 +15,6 @@ Needs `.env` here (see [README](../../README.md)). All must pass before and afte
 
     ./lab doctor && ./lab up && ./lab ping && ./lab play playbooks/00_ping.yml
 
-## Known bugs: do not patch in Bash, fix in the Go port
+## Known bugs
 
-- `up` fails without `.env`.
 - `tests/test_hosts_management.bats` is empty.
