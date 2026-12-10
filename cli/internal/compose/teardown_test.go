@@ -107,6 +107,7 @@ func TestResetFailuresKeepTheKey(t *testing.T) {
 		"remove":         {`[ "$1" = rm ] && exit 2`, "cannot remove the lab containers"},
 		"network check":  {`[ "$1 $2" = "network exists" ] && exit 125`, "cannot check the network"},
 		"network in use": {`[ "$1 $2" = "network rm" ] && exit 2`, "podman ps -a --filter network=ansible-lab"},
+		"users unknown":  {`[ "$1 $2" = "network rm" ] && exit 2; [ "$1 $4" = "ps network=ansible-lab" ] && exit 125`, "cannot be removed"},
 	} {
 		env, _ := fakePodman(t, tc.body)
 		err := Reset(env)
@@ -131,5 +132,38 @@ func TestDownRequiresTools(t *testing.T) {
 	}
 	if !exists(env, SSHKey) {
 		t.Error("the SSH key was deleted")
+	}
+}
+
+// otherCheckout makes the network refuse removal while "ps" lists containers
+// on it, as when another checkout's containers (even stopped) still use it.
+const otherCheckout = `[ "$1 $2" = "network rm" ] && exit 2
+[ "$1 $2 $3 $4" = "ps -aq --filter network=ansible-lab" ] && printf 'x9\ny8\n'`
+
+func TestDownKeepsNetworkOfAnotherCheckout(t *testing.T) {
+	env, log := fakePodman(t, otherCheckout)
+	if err := Down(env); err != nil {
+		t.Fatalf("a network used by another checkout is not an error: %v", err)
+	}
+	out := env.Out.(*bytes.Buffer).String()
+	if !strings.Contains(out, "Kept the network ansible-lab: 2 container(s) of another checkout") ||
+		strings.Contains(out, "and network removed") {
+		t.Errorf("output: %s", out)
+	}
+	if got := calls(t, log); got[1] != "rm -f a1 b2" {
+		t.Errorf("only this checkout's containers may be removed: %q", got)
+	}
+	if !exists(env, SSHKey) {
+		t.Error("down deleted the SSH key")
+	}
+}
+
+func TestResetKeepsNetworkOfAnotherCheckoutAndDeletesKey(t *testing.T) {
+	env, _ := fakePodman(t, otherCheckout)
+	if err := Reset(env); err != nil {
+		t.Fatal(err)
+	}
+	if exists(env, SSHKey) || exists(env, SSHKey+".pub") {
+		t.Error("reset kept the SSH key")
 	}
 }
