@@ -30,10 +30,20 @@ func host(osRelease string, present ...string) Host {
 			}
 			return ""
 		},
+		MemInfo: func() (io.ReadCloser, error) {
+			return io.NopCloser(strings.NewReader("MemTotal: 16000000 kB\n")), nil
+		},
+		CPUs:     8,
+		DiskFree: func() (uint64, error) { return 100 * gib, nil },
+		KVM:      func() error { return nil },
+		GPUs:     func() []string { return []string{"Intel"} },
+		Arch:     "amd64",
+		Getenv:   func(string) string { return "" },
 	}
 }
 
-// The expected output and failures match the former Bash `./lab doctor`.
+// The expected tool lines and failures match the former Bash `./lab doctor`;
+// the hardware report follows them (see tier_test.go).
 func TestRun(t *testing.T) {
 	const nixos = "NAME=NixOS\nPRETTY_NAME=\"NixOS 26.05\"\n"
 	tests := []struct {
@@ -74,8 +84,8 @@ func TestRun(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			var out bytes.Buffer
 			err := Run(&out, tt.host)
-			if out.String() != tt.want {
-				t.Errorf("output:\n%s\nwant:\n%s", out.String(), tt.want)
+			if !strings.HasPrefix(out.String(), tt.want+"RAM: ") {
+				t.Errorf("output:\n%s\nwant prefix:\n%s", out.String(), tt.want)
 			}
 			switch {
 			case tt.missing == "" && err != nil:
