@@ -6,7 +6,7 @@ The CLI is written in Go (Cobra; Bubble Tea later), in `cli/`. `./lab` builds `c
 
 | Command | Does |
 | --- | --- |
-| `doctor` | Print OS and tool paths; require podman and podman-compose |
+| `doctor` | Print OS, tool paths, hardware and [tier](tiers.md); require podman and podman-compose |
 | `up` | Create the SSH key if missing; build and start managed hosts |
 | `studio` | Start hosts and browser VS Code on 127.0.0.1:8443; generate `STUDIO_PASSWORD` |
 | `status` | Compose service status |

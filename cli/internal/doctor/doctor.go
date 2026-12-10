@@ -1,4 +1,4 @@
-// Package doctor checks the host's prerequisites. It changes nothing.
+// Package doctor checks the host's prerequisites and hardware tier. It changes nothing.
 package doctor
 
 import (
@@ -15,6 +15,14 @@ type Host struct {
 	LookPath  func(name string) (string, error)
 	// Rootless returns podman's "Rootless=..." line, or "" if unknown.
 	Rootless func() string
+
+	MemInfo  func() (io.ReadCloser, error)
+	CPUs     int
+	DiskFree func() (uint64, error) // bytes
+	KVM      func() error           // nil if usable
+	GPUs     func() []string        // vendor names
+	Arch     string
+	Getenv   func(string) string
 }
 
 var tools = []string{"podman", "podman-compose", "ssh", "ssh-keygen"}
@@ -22,7 +30,8 @@ var tools = []string{"podman", "podman-compose", "ssh", "ssh-keygen"}
 // required tools make doctor fail; the others are only reported.
 var required = []string{"podman", "podman-compose"}
 
-// Run prints the report and returns an error if a required tool is missing.
+// Run prints the report and returns an error if a required tool is missing or
+// LAB_TIER is invalid.
 func Run(w io.Writer, h Host) error {
 	fmt.Fprintf(w, "OS: %s\n", osName(h))
 
@@ -36,13 +45,14 @@ func Run(w io.Writer, h Host) error {
 	if line := h.Rootless(); line != "" {
 		fmt.Fprintln(w, line)
 	}
+	tierErr := reportHardware(w, h)
 
 	for _, tool := range required {
 		if !found[tool] {
 			return errors.New(tool + " is required; install it with your package manager and make sure it is on PATH")
 		}
 	}
-	return nil
+	return tierErr
 }
 
 func osName(h Host) string {

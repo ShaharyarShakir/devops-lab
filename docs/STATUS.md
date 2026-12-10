@@ -28,6 +28,7 @@ Read at session start; update at the end. Last updated: 2026-12-10.
 - Bash CLI removed; `./lab` only builds and runs the Go CLI.
 - CI: Go test gate and Ansible module gate on pull requests and `main`.
 - `studio` fixed: it failed with "Exec format error", then crash-looped on `HOME=/root`.
+- `doctor` detects the hardware tier.
 
 ## In progress
 
@@ -35,9 +36,8 @@ Read at session start; update at the end. Last updated: 2026-12-10.
 
 ## Next
 
-1. Tier detection in `doctor` (needs the decisions in `docs/specs/tiers.md`).
-2. Tool audit research (separate pass).
-3. v0.1: `lab watch` + 10 exercises, containers and Terraform/Floci modules.
+1. Tool audit research (separate pass).
+2. v0.1: `lab watch` + 10 exercises, containers and Terraform/Floci modules.
 
 ## Known problems
 

@@ -1,16 +1,16 @@
 # Tiers
 
-Status: draft. `lab doctor` does not detect tiers yet.
+Status: `lab doctor` detects the tier. Modules do not enforce it yet.
 
 ## Detection
 
-`lab doctor` reads RAM, CPU, disk, KVM, GPU and architecture, then picks a tier.
+`lab doctor` prints RAM, CPUs, free disk (home directory), KVM, GPU and architecture, then the tier.
 
-- `TODO(decision)`: RAM tolerance. An "8 GB" machine can report about 7.3 GiB.
-- `TODO(decision)`: minimum CPU and free disk per tier.
-- `TODO(decision)`: whether total or available RAM counts.
-- `TODO(decision)`: behaviour below the lite tier.
-- `TODO(decision)`: manual override.
+- Total RAM alone picks the tier, with 10% slack: 7.3 GiB counts as 8 GB.
+- Fewer than 4 CPUs or less than 20 GiB free disk only warns.
+- Below lite: no tier and a warning; exit status stays 0.
+- `LAB_TIER=<id>` forces a tier; an unknown ID is an error.
+- `TODO(verify)`: minimum CPU and free disk per tier, by measuring the labs.
 
 ## Tiers
 
