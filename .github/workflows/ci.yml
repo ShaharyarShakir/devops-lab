@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  go:
+    name: Go test gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+      - run: nix develop -c sh -c 'cd cli && test -z "$(gofmt -l .)" && go vet ./... && go test ./...'
+
+  ansible:
+    name: Ansible module gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: modules/ansible
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+      - name: Create a throwaway .env
+        run: |
+          for name in SEMAPHORE_ADMIN_PASSWORD STUDIO_PASSWORD; do
+            echo "$name=$(openssl rand -hex 24)"
+          done > .env
+          echo "SEMAPHORE_ACCESS_KEY_ENCRYPTION=$(openssl rand -base64 32)" >> .env
+      - run: nix develop ../.. -c ./lab doctor
+      - run: nix develop ../.. -c ./lab up
+      - run: nix develop ../.. -c ./lab ping
+      - run: nix develop ../.. -c ./lab play playbooks/00_ping.yml
+      - run: nix develop ../.. -c bash tests/test_hosts_management.sh

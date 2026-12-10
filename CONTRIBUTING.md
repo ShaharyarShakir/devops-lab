@@ -6,7 +6,7 @@ Read [AGENTS.md](AGENTS.md): its rules apply to people and agents. Current work 
 
 1. Branch from an up-to-date `main`: `<type>/<short-kebab-description>`.
 2. Keep one feature per branch and PR, with small commits.
-3. Done means code, tests, docs and green CI. CI does not exist yet: run the module's test gate and report the result.
+3. Done means code, tests, docs and green CI.
 4. Open a PR saying what changed, why and how to verify.
 
 ## Test gate for the Ansible lab
