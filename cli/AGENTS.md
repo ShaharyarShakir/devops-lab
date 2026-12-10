@@ -1,6 +1,6 @@
 # cli/
 
-The Go CLI (Cobra; Bubble Tea later). Ported: `doctor`, `regenerate-inventory`, `remove-host`, `add-host`, `hosts`, `inventory`. Project overview: [../AGENTS.md](../AGENTS.md).
+The Go CLI (Cobra; Bubble Tea later). Ported: `doctor`, `regenerate-inventory`, `remove-host`, `add-host`, `hosts`, `inventory`, `version`. Project overview: [../AGENTS.md](../AGENTS.md).
 
 Read [../docs/specs/cli.md](../docs/specs/cli.md) first: command list and porting rules.
 
@@ -15,6 +15,6 @@ Test gate, from the repo root:
 - Port one command per branch. Keep name, arguments, exit status and file effects.
 - Test current Bash behaviour before porting it.
 - Fix the [known Bash bugs](../modules/ansible/AGENTS.md) here, each with a test.
-- Host configuration: `internal/labhosts`. Generated files: `internal/generate`. Host commands: `internal/hostcmd`. Atomic writes: `internal/atomicfile`. Test module copies: `internal/labtest`. Running tools in containers: `internal/compose`. Reuse them; do not parse `hosts.yml` again.
+- Host configuration: `internal/labhosts`. Generated files: `internal/generate`. Host commands: `internal/hostcmd`. Atomic writes: `internal/atomicfile`. Test module copies: `internal/labtest`. Running podman-compose, the SSH key and the forge container: `internal/compose` (`composeEnv` in commands). Reuse them; do not parse `hosts.yml` again.
 - Shared logic goes in packages used by every command; do not duplicate it per module.
 - Every error says what went wrong and how to fix it. No telemetry.

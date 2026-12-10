@@ -23,6 +23,9 @@ func fakeCompose(t *testing.T, code string) Env {
 	if err := os.MkdirAll(filepath.Dir(key), 0o700); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.WriteFile(key+".pub", []byte("key"), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.WriteFile(key, []byte("key"), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -52,12 +55,48 @@ func TestRunForgeExitStatus(t *testing.T) {
 func TestRunForgeErrors(t *testing.T) {
 	env := fakeCompose(t, "0")
 	env.LookPath = func(string) (string, error) { return "", exec.ErrNotFound }
-	if err := RunForge(env, "x"); err == nil || !strings.Contains(err.Error(), "podman-compose is required") {
+	if err := RunForge(env, "x"); err == nil || !strings.Contains(err.Error(), "is required") {
 		t.Errorf("got %v", err)
 	}
-	env = fakeCompose(t, "0")
-	os.Remove(filepath.Join(env.Root, SSHKey))
-	if err := RunForge(env, "x"); err == nil || !strings.Contains(err.Error(), "./lab up") {
-		t.Errorf("got %v", err)
+}
+
+func TestEnsureKey(t *testing.T) {
+	env := fakeCompose(t, "0")
+	os.Remove(filepath.Join(env.Root, SSHKey+".pub"))
+	env.LookPath = exec.LookPath
+	if _, err := exec.LookPath("ssh-keygen"); err != nil {
+		t.Skip("ssh-keygen not on PATH")
+	}
+	private := filepath.Join(env.Root, SSHKey)
+	if err := EnsureKey(env); err != nil { // the public half is missing
+		t.Fatal(err)
+	}
+	first, err := os.ReadFile(private)
+	if err != nil || string(first) == "key" {
+		t.Fatalf("key not replaced: %v", err)
+	}
+	if err := EnsureKey(env); err != nil {
+		t.Fatal(err)
+	}
+	if second, _ := os.ReadFile(private); string(second) != string(first) {
+		t.Error("an existing key pair was replaced")
+	}
+}
+
+func TestPlaceholders(t *testing.T) {
+	for _, name := range required {
+		t.Setenv(name, "")
+	}
+	root := t.TempDir()
+	if got := placeholders(root); len(got) != len(required) {
+		t.Errorf("without .env: %v", got)
+	}
+	dotenv := "SEMAPHORE_ADMIN_PASSWORD=a\nexport STUDIO_PASSWORD=b\nSEMAPHORE_ACCESS_KEY_ENCRYPTION=\n"
+	if err := os.WriteFile(filepath.Join(root, ".env"), []byte(dotenv), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	got := placeholders(root)
+	if len(got) != 1 || got[0] != "SEMAPHORE_ACCESS_KEY_ENCRYPTION=unused" {
+		t.Errorf("got %v", got)
 	}
 }
