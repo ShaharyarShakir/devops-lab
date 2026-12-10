@@ -20,6 +20,7 @@ Read at session start; update at the end. Last updated: 2026-12-10.
 - `version` ported to Go.
 - `status` ported to Go.
 - `down`, `reset` ported to Go; they now match this folder's containers.
+- `ping`, `facts`, `play` ported to Go.
 
 ## In progress
 
