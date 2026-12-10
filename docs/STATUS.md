@@ -32,6 +32,7 @@ Read at session start; update at the end. Last updated: 2026-12-10.
 - Learn mode: `watch`, `list`, `verify`, `hint`, `reset <exercise>`; 10 Ansible exercises, proven in CI.
 
 - Tool audit: containers tools.
+- Containers module: local registry, `up|down|status|reset|doctor containers`, 5 exercises, CI gate.
 
 ## In progress
 
@@ -39,7 +40,7 @@ Read at session start; update at the end. Last updated: 2026-12-10.
 
 ## Next
 
-1. v0.1: containers module, then Terraform/Floci module.
+1. v0.1: Terraform/Floci module.
 2. Tool audit research for the remaining tools.
 
 ## Known problems

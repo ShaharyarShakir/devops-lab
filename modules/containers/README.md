@@ -8,20 +8,22 @@ Teaches building images, running containers, ports, volumes and registries with 
 | --- | --- | --- |
 | Local registry | `registry:3.1.4` | `127.0.0.1:5000` (plain HTTP) |
 
-Needs Podman 5.8 or newer and podman-compose. Tier: lite.
+Needs Podman (tested with 5.8), podman-compose and curl. Tier: lite.
 
 ## Start
 
-From this folder:
+From the repository root:
 
-    podman-compose up -d
-    curl http://127.0.0.1:5000/v2/
+    ./lab up containers
+    ./lab status containers
 
-Publish an image:
+`./lab down containers` keeps the pushed images; `./lab reset containers` deletes them.
 
-    podman push --tls-verify=false 127.0.0.1:5000/<name>:<tag>
+## Exercises
 
-Stop with `podman-compose down`; add `-v` to delete the pushed images.
+Five exercises in `exercises/containers/`: build, foreground process, ports, volumes, registry. Run `./lab list`, then `./lab verify containers/01_containerfile`.
+
+They run your own rootless Podman on this machine. Everything they create is named `lab-...`.
 
 ## Break and fix
 
