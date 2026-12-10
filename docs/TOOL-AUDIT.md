@@ -113,17 +113,24 @@ Maintenance and license status of every tool. Filled from research passes. Rows 
 
 | Tool | Latest release | License | Verdict | Alternative |
 | --- | --- | --- | --- | --- |
-| k3d | - | - | unverified | - |
-| kind | - | - | unverified | - |
-| kubectl | - | - | unverified | - |
-| k9s | - | - | unverified | - |
-| Helm | - | - | unverified | - |
-| Kustomize | - | - | unverified | - |
-| Traefik | - | - | unverified | - |
-| cert-manager | - | - | unverified | - |
-| MetalLB | - | - | unverified | - |
-| metrics-server | - | - | unverified | - |
-| Gateway API | - | - | unverified | - |
+| k3d | v5.9.0 (2026-06-02) | MIT | WATCH | kind |
+| kind | v0.33.0 (2026-08-26) | Apache-2.0 | KEEP | k3d |
+| kubectl | v1.37.4 (2026-12-09) | Apache-2.0 | KEEP | - |
+| k9s | v0.60.0 (2026-12-06) | Apache-2.0 | KEEP | - |
+| Helm | v4.3.3 (2026-12-06) | Apache-2.0 | KEEP | - |
+| Kustomize | v5.8.3 (2026-10-08) | Apache-2.0 | KEEP | - |
+| Traefik | v3.8.1 (2026-12-07) | MIT | KEEP | - |
+| cert-manager | v1.21.3 (2026-10-23) | Apache-2.0 | KEEP | - |
+| MetalLB | v0.16.2 (2026-11-04) | Apache-2.0 | KEEP | - |
+| metrics-server | v0.9.1 (2026-10-29) | Apache-2.0 | KEEP | - |
+| Gateway API | v1.7.0 (2026-10-29) | Apache-2.0 | KEEP | - |
+
+- Default to kind. Its docs cover rootless Podman (`KIND_EXPERIMENTAL_PROVIDER=podman`). k3d calls Podman support experimental and is documented for Podman v4 and higher only. Both are checked against 2026-12-10 GitHub data.
+- Both need the rootless Podman socket (`systemctl --user enable --now podman.socket`; k3d also needs `DOCKER_HOST` set to it) and cgroup v2.
+- Rootless clusters need cgroup delegation. The cpu controller is delegated by default on systemd 252 and later. To delegate all controllers, add a `[Service]` drop-in with `Delegate=yes` under `/etc/systemd/system/user@.service.d/` and run `systemctl daemon-reload`. That edit needs root, so `lab doctor` should print the steps and the learner runs them.
+- If the drop-in is not enough (reported on NixOS and openSUSE), wrap the command: `systemd-run --scope --user -p Delegate=yes kind create cluster`.
+- TODO(verify): test both on NixOS, Ubuntu and Fedora with Podman 6 before `lab doctor` checks them.
+- ingress-nginx is retired: `kubernetes/ingress-nginx` is archived (last push 2026-03-23, no releases after v1.15.1) and its README tells new users to pick a Gateway API implementation. Teach Gateway API (v1.7.0) with Traefik as the controller. Mention Ingress only as legacy.
 
 ## 9 GitOps
 
@@ -166,9 +173,12 @@ Maintenance and license status of every tool. Filled from research passes. Rows 
 
 | Tool | Latest release | License | Verdict | Alternative |
 | --- | --- | --- | --- | --- |
-| CoreDNS | - | - | unverified | - |
-| mkcert | - | - | unverified | - |
-| Linkerd | - | - | unverified | - |
+| CoreDNS | v1.15.0 (2026-10-21) | Apache-2.0 | KEEP | - |
+| mkcert | v1.4.4 (2022-04-26) | BSD-3-Clause | WATCH | - |
+| Linkerd | edge-26.12.1 (2026-12-04) | Apache-2.0 | WATCH | - |
+
+- Linkerd: GitHub's latest release is an edge release. Since February 2024 the open-source project publishes edge releases only. Stable artifacts come from vendors, for example Buoyant Enterprise for Linkerd (BEL 2.20 is the current stable line, per Buoyant's docs). The code stays Apache-2.0. Edge releases lack stable upgrade guarantees, so keep Linkerd optional and pin an edge tag. TODO(verify): whether Linkerd 2.20 (announced 2026-06-23) has a free package for learners, and BEL's terms for small or non-production use.
+- mkcert has had no release since 2022-04 and no push since 2024-08. Keep it for local TLS and watch for a replacement (cert-manager with a self-signed issuer works inside the cluster).
 
 ## 13 Data and backups
 
