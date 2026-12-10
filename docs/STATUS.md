@@ -40,7 +40,8 @@ Read at session start; update at the end. Last updated: 2026-12-10.
 - Other known bugs: see [modules/ansible/AGENTS.md](../modules/ansible/AGENTS.md).
 - No CI.
 - `.claude/settings.json` rules are untested in a live session.
-- `studio` and Semaphore were not run after the move. `tests/test_hosts_management.sh` passes, but does not check exit codes.
+- `studio` exits with "Exec format error": `docker/studio/entrypoint.sh` has a blank line before `#!`. Semaphore was not run after the move.
+- `down` and `reset` stop at the shared `ansible-lab` network while another checkout has containers, even stopped ones. `tests/test_hosts_management.sh` passes, but does not check exit codes.
 
 ## Open questions
 
