@@ -1,7 +1,6 @@
 package commands
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -9,9 +8,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/ShaharyarShakir/devops-lab/cli/internal/compose"
 	"github.com/ShaharyarShakir/devops-lab/cli/internal/exercise"
-	"github.com/ShaharyarShakir/devops-lab/cli/internal/lifecycle"
 	"github.com/spf13/cobra"
 )
 
@@ -67,6 +64,14 @@ func newList() *cobra.Command {
 			return nil
 		},
 	}
+}
+
+func newSession(cmd *cobra.Command, repo string) (*exercise.Session, error) {
+	env, err := composeEnv(cmd)
+	if err != nil {
+		return nil, err
+	}
+	return &exercise.Session{Repo: repo, Out: cmd.OutOrStdout(), Runner: runners{cmd, env}}, nil
 }
 
 // pick returns the exercise named in args, or else the current one.
