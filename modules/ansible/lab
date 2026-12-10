@@ -4,47 +4,9 @@ set -Eeuo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 
-SSH_DIR="$ROOT/.lab/ssh"
-PRIVATE_KEY="$SSH_DIR/id_ed25519"
-PUBLIC_KEY="$PRIVATE_KEY.pub"
-COMPOSE=(podman-compose -f compose.yml)
-
 fail() {
   printf 'error: %s\n' "$*" >&2
   exit 1
-}
-
-check() {
-  command -v podman >/dev/null 2>&1 ||
-    fail 'podman is required'
-
-  command -v podman-compose >/dev/null 2>&1 ||
-    fail 'podman-compose is required'
-}
-
-keygen() {
-  mkdir -p "$SSH_DIR"
-  chmod 700 "$SSH_DIR"
-
-  if [[ ! -s "$PRIVATE_KEY" || ! -s "$PUBLIC_KEY" ]]; then
-    rm -f "$PRIVATE_KEY" "$PUBLIC_KEY"
-    ssh-keygen -q -t ed25519 -N '' -C ansible-lab -f "$PRIVATE_KEY"
-  fi
-
-  chmod 600 "$PRIVATE_KEY"
-  chmod 644 "$PUBLIC_KEY"
-}
-
-# Run a command in the disposable Ansible container.
-run_forge_tool() {
-  local tool="$1"
-  shift
-
-  check
-  keygen
-
-  "${COMPOSE[@]}" run --rm --no-deps \
-    --entrypoint "$tool" forge "$@"
 }
 
 # Run a command that has been ported to the Go CLI in cli/.
