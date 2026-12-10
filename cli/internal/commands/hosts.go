@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"strings"
+	"syscall"
 
 	"github.com/ShaharyarShakir/devops-lab/cli/internal/hostcmd"
 	"github.com/spf13/cobra"
@@ -107,6 +108,27 @@ func newHosts() *cobra.Command {
 				return err
 			}
 			return hostcmd.List(env)
+		},
+	}
+}
+
+func newShell() *cobra.Command {
+	return &cobra.Command{
+		Use:   "shell HOST",
+		Short: "SSH into a managed host",
+		// The Bash command ignored extra arguments; keep that.
+		DisableFlagParsing: true,
+		Args:               cobra.ArbitraryArgs,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			env, err := hostEnv(cmd)
+			if err != nil {
+				return err
+			}
+			host := ""
+			if len(args) > 0 {
+				host = args[0]
+			}
+			return hostcmd.Shell(env, hostcmd.SSH{LookPath: exec.LookPath, Exec: syscall.Exec}, host)
 		},
 	}
 }

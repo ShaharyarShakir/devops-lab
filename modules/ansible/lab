@@ -267,31 +267,7 @@ case "$cmd" in
     ;;
 
   shell)
-    host="${1:-}"
-
-    port=""
-    if [[ -n "$host" ]]; then
-      port=$("$ROOT/lab" hosts 2>/dev/null | awk -v h="$host" '$1==h{for(i=1;i<=NF;i++){if($i ~ /^port=/){sub(/^port=/,"",$i); print $i; exit}}}' || true)
-    fi
-    if [[ -z "$port" ]]; then
-      case "$host" in
-        atlas)    port=2226 ;;
-        beacon)   port=2227 ;;
-        ledger)   port=2228 ;;
-        vaultbox) port=2229 ;;
-        *) fail "usage: ./lab shell HOST (see ./lab hosts)" ;;
-      esac
-    fi
-
-    [[ -s "$PRIVATE_KEY" ]] ||
-      fail 'SSH key missing; run ./lab up first'
-
-    exec ssh \
-      -i "$PRIVATE_KEY" \
-      -p "$port" \
-      -o StrictHostKeyChecking=no \
-      -o UserKnownHostsFile=/dev/null \
-      "learner@127.0.0.1"
+    run_go shell "$@"
     ;;
 
   exec)
