@@ -11,35 +11,48 @@ Maintenance and license status of every tool. Filled from research passes. Rows 
 
 | Tool | Latest release | License | Verdict | Alternative |
 | --- | --- | --- | --- | --- |
-| Go | - | - | unverified | - |
-| Cobra | - | - | unverified | - |
-| Bubble Tea | - | - | unverified | - |
-| Nix | - | - | unverified | - |
+| Go | go1.27.5 (2026-12-08) | BSD-3-Clause | KEEP | - |
+| Cobra | v1.10.2 (2025-12-04) | Apache-2.0 | WATCH | urfave/cli |
+| Bubble Tea | v2.3.0 (2026-12-09) | MIT | KEEP | - |
+| Nix | 2.36.0 (2026-11-19) | LGPL-2.1 | KEEP | - |
 | podman-compose | v1.6.0 (2026-06-03) | GPL-2.0 | KEEP | Docker Compose |
-| code-server | - | - | unverified | - |
-| Ubuntu base image | - | - | unverified | - |
+| code-server | v4.150.0 (2026-12-10) | MIT | KEEP | - |
+| Ubuntu base image | 26.04 LTS (2026-04-23) | Mixed (distro) | WATCH | - |
+
+- `cli/go.mod` pins Go 1.26.10 and Cobra v1.10.2. Go 1.26 is still supported; plan the move to 1.27. Bubble Tea is not used yet; v2 is current.
+- Cobra has had no release since 2025-12 though the repository is active. Keep it, and watch for a successor.
+- Nix has no GitHub releases; the version is the latest tag.
+- Ubuntu: `modules/hosts/Dockerfile` pins 24.04. Keep 24.04 until the hosts are tested on 26.04 LTS (supported to 2031), then pin 26.04.
 
 ## 0 Foundations
 
 | Tool | Latest release | License | Verdict | Alternative |
 | --- | --- | --- | --- | --- |
-| Bash | - | - | unverified | - |
-| Git | - | - | unverified | - |
-| tmux | - | - | unverified | - |
-| curl | - | - | unverified | - |
-| dig | - | - | unverified | - |
-| ss | - | - | unverified | - |
-| tcpdump | - | - | unverified | - |
-| systemd | - | - | unverified | - |
+| Bash | 5.3 (2025-07-05) | GPL-3.0 | KEEP | - |
+| Git | v2.56.1 (2026-10-26) | GPL-2.0 | KEEP | - |
+| tmux | 3.8a (2026-12-09) | ISC | KEEP | - |
+| curl | 8.24.0 (2026-12-09) | curl | KEEP | - |
+| dig | BIND v9.20.31 (2026-11-06) | MPL-2.0 | KEEP | - |
+| ss | iproute2 v7.3.0 (2026-10-21) | GPL-2.0 | KEEP | - |
+| tcpdump | 4.99.7 (2026-09-21) | BSD-3-Clause | KEEP | - |
+| systemd | v262.2 (2026-11-05) | LGPL-2.1-or-later | KEEP | - |
+
+- Dates for Git, Nix, BIND, tcpdump and iproute2 are tag dates (no GitHub releases). Bash 5.3 date is from the announcement; its patch level is unverified.
+- BIND: use the stable 9.20 line, not the 9.21 development line. `dig` ships in the BIND tools.
+- `ss` ships in iproute2.
+- These are GPL system tools we only run; Ubuntu supplies the pinned versions.
 
 ## 1 Config management
 
 | Tool | Latest release | License | Verdict | Alternative |
 | --- | --- | --- | --- | --- |
-| Ansible | - | - | unverified | - |
-| ansible-lint | - | - | unverified | - |
-| Molecule | - | - | unverified | - |
-| Semaphore UI | - | - | unverified | - |
+| Ansible | ansible-core v2.22.1 (2026-11-30) | GPL-3.0 | KEEP | - |
+| ansible-lint | v26.11.1 (2026-11-25) | GPL-3.0 | KEEP | - |
+| Molecule | v26.12.0 (2026-12-02) | MIT | KEEP | - |
+| Semaphore UI | v2.20.23 (2026-11-10) | MIT | KEEP | - |
+
+- Ansible, ansible-lint and Molecule moved to calendar-style or new major versions (core 2.22, 26.x). Check playbooks against the version the hosts run.
+- Ansible and ansible-lint are GPL-3.0. We only run them, never link or vendor them.
 
 ## 2 Containers
 
