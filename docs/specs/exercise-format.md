@@ -34,7 +34,7 @@ docs: https://docs.ansible.com/
 tracks: []                # cert-track tags
 ```
 
-Commands run with `sh -c` in the module's tool container, from the learner's copy. Unknown fields are errors.
+Commands run with `sh -c`, from the learner's copy: for `ansible` in its tool container, for other modules on the host as your user. Exercises that run on the host prefix everything they create with `lab-`. Unknown fields are errors.
 
 ## Types
 

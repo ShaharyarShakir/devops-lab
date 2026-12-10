@@ -16,9 +16,9 @@ type fake struct {
 	fails map[string]int
 }
 
-func (f *fake) Up() error { f.ups++; return nil }
+func (f *fake) Up(string) error { f.ups++; return nil }
 
-func (f *fake) Run(_, script string) ([]byte, int, error) {
+func (f *fake) Run(_, _, script string) ([]byte, int, error) {
 	f.ran = append(f.ran, script)
 	return []byte("output of " + script + "\n"), f.fails[script], nil
 }
