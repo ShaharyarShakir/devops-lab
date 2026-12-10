@@ -12,7 +12,5 @@ Read first: `docs/specs/exercise-format.md`, `exercises/AGENTS.md`.
 3. Create `exercises/<module>/<nn_name>/` with broken files, `exercise.yaml` and a check.
 4. Check outcomes, never exact text. Errors say how to fix.
 5. Prove it: the check fails as shipped, passes with your solution, and setup and teardown work twice.
-6. Keep the solution off `main`. `TODO(decision)`: the solutions branch; ask before creating it.
+6. Put the fixed files in `solutions/<module>/<nn_name>/`.
 7. Update `docs/STATUS.md`, open a PR, stop.
-
-No exercise runner exists yet. If the check format is still undecided, ask before writing one.

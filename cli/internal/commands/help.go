@@ -31,6 +31,9 @@ Convenience commands:
   play PLAYBOOK [ARGS...]   Run an Ansible playbook
   shell HOST                SSH into a managed host
 
+Exercises:
+  list                      List the exercises and your progress
+
 Ansible CLI passthrough:
   ansible ARGS...
   ansible-playbook ARGS...
