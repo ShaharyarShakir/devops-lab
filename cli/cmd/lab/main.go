@@ -11,7 +11,7 @@ import (
 )
 
 func main() {
-	err := commands.New().Execute()
+	err := commands.New(os.Args[1:]...).Execute()
 	if err == nil {
 		return
 	}
