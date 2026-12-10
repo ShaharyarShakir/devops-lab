@@ -7,15 +7,16 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strings"
 )
 
-// Runner runs the module an exercise needs.
+// Runner runs the modules that exercises need.
 type Runner interface {
-	// Up starts the module's hosts; it is safe to repeat.
-	Up() error
-	// Run runs script with sh in the module's tool container, with dir as the
-	// working folder, and returns its output and exit status.
-	Run(dir, script string) (output []byte, status int, err error)
+	// Up starts the module; it is safe to repeat.
+	Up(module string) error
+	// Run runs script with sh where the module's exercises run, with dir as
+	// the working folder, and returns its output and exit status.
+	Run(module, dir, script string) (output []byte, status int, err error)
 }
 
 // Session does the learner's actions on exercises.
@@ -24,7 +25,13 @@ type Session struct {
 	Out    io.Writer
 	Runner Runner
 
-	up bool
+	up map[string]bool // modules already started
+}
+
+// Module is the module of an exercise: the first part of its ID.
+func (ex Exercise) Module() string {
+	name, _, _ := strings.Cut(ex.ID, "/")
+	return name
 }
 
 // WorkDir is the folder the learner edits.
@@ -35,7 +42,7 @@ func (s *Session) WorkDir(ex Exercise) string {
 // Start copies the exercise to the workspace and runs its setup, unless that is
 // done already.
 func (s *Session) Start(ex Exercise) error {
-	if err := s.ensureUp(); err != nil {
+	if err := s.ensureUp(ex.Module()); err != nil {
 		return err
 	}
 	dir := s.WorkDir(ex)
@@ -64,7 +71,7 @@ func (s *Session) Check(ex Exercise) (bool, error) {
 		return false, err
 	}
 	for _, check := range ex.Checks {
-		out, status, err := s.Runner.Run(s.WorkDir(ex), check.Run)
+		out, status, err := s.Runner.Run(ex.Module(), s.WorkDir(ex), check.Run)
 		if err != nil {
 			return false, err
 		}
@@ -82,7 +89,7 @@ func (s *Session) Teardown(ex Exercise) error {
 	if len(ex.Teardown) == 0 {
 		return nil
 	}
-	if err := s.ensureUp(); err != nil {
+	if err := s.ensureUp(ex.Module()); err != nil {
 		return err
 	}
 	return s.runAll(ex, "teardown", ex.Teardown)
@@ -99,14 +106,17 @@ func (s *Session) Reset(ex Exercise) error {
 	return s.Start(ex)
 }
 
-func (s *Session) ensureUp() error {
-	if s.up {
+func (s *Session) ensureUp(module string) error {
+	if s.up[module] {
 		return nil
 	}
-	if err := s.Runner.Up(); err != nil {
+	if err := s.Runner.Up(module); err != nil {
 		return err
 	}
-	s.up = true
+	if s.up == nil {
+		s.up = map[string]bool{}
+	}
+	s.up[module] = true
 	return nil
 }
 
@@ -114,13 +124,17 @@ func (s *Session) ensureUp() error {
 // the learner's copy may be broken.
 func (s *Session) runAll(ex Exercise, what string, scripts []string) error {
 	for _, script := range scripts {
-		out, status, err := s.Runner.Run(ex.Dir, script)
+		out, status, err := s.Runner.Run(ex.Module(), ex.Dir, script)
 		if err != nil {
 			return err
 		}
 		if status != 0 {
 			s.Out.Write(out)
-			return fmt.Errorf("%s of %s failed with status %d; see the output above, and check the hosts with ./lab ping", what, ex.ID, status)
+			check := "./lab ping"
+			if ex.Module() != "ansible" {
+				check = "./lab status " + ex.Module()
+			}
+			return fmt.Errorf("%s of %s failed with status %d; see the output above, and check the module with %s", what, ex.ID, status, check)
 		}
 	}
 	return nil

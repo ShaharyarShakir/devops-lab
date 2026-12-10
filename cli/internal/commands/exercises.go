@@ -69,39 +69,6 @@ func newList() *cobra.Command {
 	}
 }
 
-// ansibleModule runs exercises on the Ansible module, the only one so far.
-type ansibleModule struct{ env compose.Env }
-
-// Up starts the hosts, showing the build output only if that fails.
-func (m ansibleModule) Up() error {
-	var log bytes.Buffer
-	env := m.env
-	env.Out, env.Err = &log, &log
-	fmt.Fprintln(m.env.Out, "Starting the lab hosts...")
-	if err := lifecycle.Up(env); err != nil {
-		m.env.Out.Write(log.Bytes())
-		return fmt.Errorf("cannot start the lab hosts: %w; see the output above", err)
-	}
-	return nil
-}
-
-func (m ansibleModule) Run(dir, script string) ([]byte, int, error) {
-	return compose.CaptureForge(m.env, dir, []string{
-		"ANSIBLE_INVENTORY=/workspace/" + inventoryFile,
-		"ANSIBLE_HOST_KEY_CHECKING=False",
-		"ANSIBLE_RETRY_FILES_ENABLED=False",
-		"ANSIBLE_PYTHON_INTERPRETER=auto_silent",
-	}, script)
-}
-
-func newSession(cmd *cobra.Command, repo string) (*exercise.Session, error) {
-	env, err := composeEnv(cmd)
-	if err != nil {
-		return nil, err
-	}
-	return &exercise.Session{Repo: repo, Out: cmd.OutOrStdout(), Runner: ansibleModule{env}}, nil
-}
-
 // pick returns the exercise named in args, or else the current one.
 func pick(list []exercise.Exercise, progress exercise.Progress, args []string) (exercise.Exercise, error) {
 	if len(args) > 0 {
