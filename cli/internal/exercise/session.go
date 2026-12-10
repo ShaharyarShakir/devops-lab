@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 )
 
@@ -28,10 +29,20 @@ type Session struct {
 	up map[string]bool // modules already started
 }
 
-// Module is the module of an exercise: the first part of its ID.
+// Module is the first part of the exercise's ID. It decides where commands run:
+// in the Ansible tool container for "ansible", on the host otherwise.
 func (ex Exercise) Module() string {
 	name, _, _ := strings.Cut(ex.ID, "/")
 	return name
+}
+
+// Modules are the modules the exercise starts: its requires list, or its ID
+// prefix when that list is empty.
+func (ex Exercise) Modules() []string {
+	if len(ex.Requires) > 0 {
+		return ex.Requires
+	}
+	return []string{ex.Module()}
 }
 
 // WorkDir is the folder the learner edits.
@@ -42,7 +53,7 @@ func (s *Session) WorkDir(ex Exercise) string {
 // Start copies the exercise to the workspace and runs its setup, unless that is
 // done already.
 func (s *Session) Start(ex Exercise) error {
-	if err := s.ensureUp(ex.Module()); err != nil {
+	if err := s.ensureUpAll(ex); err != nil {
 		return err
 	}
 	dir := s.WorkDir(ex)
@@ -89,7 +100,7 @@ func (s *Session) Teardown(ex Exercise) error {
 	if len(ex.Teardown) == 0 {
 		return nil
 	}
-	if err := s.ensureUp(ex.Module()); err != nil {
+	if err := s.ensureUpAll(ex); err != nil {
 		return err
 	}
 	return s.runAll(ex, "teardown", ex.Teardown)
@@ -104,6 +115,15 @@ func (s *Session) Reset(ex Exercise) error {
 		return fmt.Errorf("cannot delete %s: %w; check its permissions", s.WorkDir(ex), err)
 	}
 	return s.Start(ex)
+}
+
+func (s *Session) ensureUpAll(ex Exercise) error {
+	for _, module := range ex.Modules() {
+		if err := s.ensureUp(module); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (s *Session) ensureUp(module string) error {
@@ -131,8 +151,8 @@ func (s *Session) runAll(ex Exercise, what string, scripts []string) error {
 		if status != 0 {
 			s.Out.Write(out)
 			check := "./lab ping"
-			if ex.Module() != "ansible" {
-				check = "./lab status " + ex.Module()
+			if !slices.Contains(ex.Modules(), "ansible") {
+				check = "./lab status " + ex.Modules()[0]
 			}
 			return fmt.Errorf("%s of %s failed with status %d; see the output above, and check the module with %s", what, ex.ID, status, check)
 		}

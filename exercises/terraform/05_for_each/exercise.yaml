@@ -1,0 +1,20 @@
+apiVersion: lab/v1alpha1
+title: The loop rejects its list
+difficulty: hard
+type: fix-config
+requires: [aws]
+teardown:
+  - |
+    export AWS_ENDPOINT_URL=http://127.0.0.1:4566 AWS_DEFAULT_REGION=us-east-1 AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_PAGER=
+    w=../../../workspace/terraform/05_for_each
+    if [ -d "$w/.terraform" ]; then (cd "$w" && TF_VAR_environment=x tofu destroy -auto-approve -input=false -no-color >/dev/null 2>&1) || true; fi
+    for b in logs data backup; do aws s3 rb s3://lab-ex05-$b --force >/dev/null 2>&1 || true; done
+checks:
+  - run: |
+      export AWS_ENDPOINT_URL=http://127.0.0.1:4566 AWS_DEFAULT_REGION=us-east-1 AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_PAGER=; export TF_IN_AUTOMATION=1 TF_PLUGIN_CACHE_DIR="$(cd ../.. && pwd)/.plugin-cache"; mkdir -p "$TF_PLUGIN_CACHE_DIR"
+      tofu init -input=false -no-color >/dev/null && tofu apply -auto-approve -input=false -no-color && for b in logs data backup; do aws s3api head-bucket --bucket lab-ex05-$b || exit 1; done
+    fail: "tofu apply failed or a bucket lab-ex05-logs, -data or -backup is missing; read the error above and fix the for_each in main.tf."
+hints:
+  - "for_each accepts a map or a set of strings, not a list."
+  - "toset([...]) turns a list into a set."
+docs: https://opentofu.org/docs/language/meta-arguments/for_each/

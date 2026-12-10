@@ -12,11 +12,16 @@ import (
 // fake is a module whose commands succeed unless listed in fails.
 type fake struct {
 	ups   int
+	upped []string
 	ran   []string
 	fails map[string]int
 }
 
-func (f *fake) Up(string) error { f.ups++; return nil }
+func (f *fake) Up(module string) error {
+	f.ups++
+	f.upped = append(f.upped, module)
+	return nil
+}
 
 func (f *fake) Run(_, _, script string) ([]byte, int, error) {
 	f.ran = append(f.ran, script)
@@ -89,5 +94,38 @@ func TestFailedSetupIsRetried(t *testing.T) {
 	}
 	if _, err := os.Stat(s.WorkDir(ex)); err == nil {
 		t.Error("the workspace was left behind")
+	}
+}
+
+func TestStartsEachRequiredModule(t *testing.T) {
+	s, ex, f, _ := newSession(t)
+	ex.ID, ex.Requires = "terraform/01_a", []string{"aws", "containers"}
+	if err := s.Start(ex); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Teardown(ex); err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"aws", "containers"}; !slices.Equal(f.upped, want) {
+		t.Errorf("started %v, want %v", f.upped, want)
+	}
+}
+
+func TestStartsTheIDPrefixWithoutRequires(t *testing.T) {
+	s, ex, f, _ := newSession(t)
+	if err := s.Start(ex); err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"ansible"}; !slices.Equal(f.upped, want) {
+		t.Errorf("started %v, want %v", f.upped, want)
+	}
+}
+
+func TestFailedSetupNamesTheRequiredModule(t *testing.T) {
+	s, ex, f, _ := newSession(t)
+	ex.ID, ex.Requires = "terraform/01_a", []string{"aws"}
+	f.fails["setup"] = 1
+	if err := s.Start(ex); err == nil || !strings.Contains(err.Error(), "./lab status aws") {
+		t.Fatalf("got %v", err)
 	}
 }
