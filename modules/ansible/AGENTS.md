@@ -5,7 +5,7 @@ Rules for agents working here. Project overview: [../../AGENTS.md](../../AGENTS.
 ## Preserve
 
 - Hosts and loopback SSH ports: `atlas` 2226, `beacon` 2227, `ledger` 2228, `vaultbox` 2229.
-- Every `./lab` command. The root `./lab` is a shim to `./lab` here.
+- Every `./lab` command. The root `./lab` builds the Go CLI and runs it here; `./lab` here calls the root one.
 - `.lab/config/hosts.yml` is the source of truth. `inventory/` and `compose.yml` are generated from it and [`templates/`](templates/README.md) by `./lab regenerate-inventory` (Go). Edit the template, then regenerate; a Go test fails if the committed output is stale.
 - The host image comes from `../hosts`.
 

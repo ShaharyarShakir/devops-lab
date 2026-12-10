@@ -16,7 +16,7 @@ Full plan (labs, tools, architecture, roadmap): [docs/PLANNING.md](docs/PLANNING
 
 ## Current state
 
-A working Podman Ansible lab: four Ubuntu SSH hosts and a Bash `./lab` CLI. The CLI is being ported to Go (Cobra + Bubble Tea) one command at a time; ported commands are listed in [cli/AGENTS.md](cli/AGENTS.md). No exercises, tiers or CI yet.
+A working Podman Ansible lab: four Ubuntu SSH hosts and a Go CLI (Cobra; Bubble Tea later) run through `./lab`. See [cli/AGENTS.md](cli/AGENTS.md). No exercises, tiers or CI yet.
 
 ## Decisions
 
@@ -32,7 +32,6 @@ A working Podman Ansible lab: four Ubuntu SSH hosts and a Bash `./lab` CLI. The 
 
 - **Reuse:** anything two or more labs would repeat becomes its own module. Do not copy it or write it again.
 - **Keep what works.** Move and port existing code; do not reimplement it without a reason.
-- **Do not patch bugs in the Bash CLI.** Record them; fix them in the Go port.
 - Every existing `./lab` command, host name and port keeps working.
 - Never use sudo. Never touch anything outside this repo and its sibling worktrees.
 - Never delete or modify `.lab/` state or SSH keys unless the user asks.
@@ -93,11 +92,11 @@ Planned: `workspace/` (learner projects).
 | Writing an exercise | `docs/specs/exercise-format.md` |
 | Sandbox projects | `docs/specs/lab-yaml.md` |
 | Hardware tiers | `docs/specs/tiers.md` |
-| CLI commands, Bash to Go porting | `docs/specs/cli.md` |
+| CLI commands | `docs/specs/cli.md` |
 | MicroVMs | `docs/specs/compute-backend.md` |
 | Adding or replacing a tool | `docs/TOOL-AUDIT.md` |
 | Terms | `docs/GLOSSARY.md` |
-| Adding a module or exercise, porting a command | the matching `.claude/skills/*/SKILL.md` |
+| Adding a module or exercise | the matching `.claude/skills/*/SKILL.md` |
 | Contributing | `CONTRIBUTING.md` |
 
 ## Definition of done
