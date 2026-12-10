@@ -9,8 +9,6 @@ PRIVATE_KEY="$SSH_DIR/id_ed25519"
 PUBLIC_KEY="$PRIVATE_KEY.pub"
 COMPOSE=(podman-compose -f compose.yml)
 INVENTORY="inventory/lab/hosts.yml"
-PROJECT_PREFIX="ansible-lab_"
-NETWORK_NAME="ansible-lab"
 
 fail() {
   printf 'error: %s\n' "$*" >&2
@@ -100,26 +98,6 @@ run_go() {
   fi
 
   exec "$bin" "$@"
-}
-
-# Remove only this project's containers, including any leftover
-# one-shot forge container. Do not remove images or named volumes.
-remove_project_containers() {
-  local -a containers=()
-
-  mapfile -t containers < <(
-    podman ps -aq --filter "name=${PROJECT_PREFIX}"
-  )
-
-  if ((${#containers[@]})); then
-    podman rm -f "${containers[@]}"
-  else
-    echo 'No lab containers to remove.'
-  fi
-
-  if podman network exists "$NETWORK_NAME"; then
-    podman network rm "$NETWORK_NAME"
-  fi
 }
 
 usage() {
@@ -299,17 +277,11 @@ case "$cmd" in
     ;;
 
   down)
-    check
-    remove_project_containers
-    echo 'Lab containers and network removed. Named volumes and SSH keys preserved.'
+    run_go down "$@"
     ;;
 
   reset)
-    check
-    remove_project_containers
-    rm -f "$PRIVATE_KEY" "$PUBLIC_KEY"
-    echo 'Lab reset. Named volumes are preserved.'
-    echo 'Run ./lab up to recreate the lab SSH key and start the hosts.'
+    run_go reset "$@"
     ;;
 
   version)

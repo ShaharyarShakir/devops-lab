@@ -19,6 +19,7 @@ Read at session start; update at the end. Last updated: 2026-12-10.
 - Shared compose and SSH key helpers in `internal/compose`.
 - `version` ported to Go.
 - `status` ported to Go.
+- `down`, `reset` ported to Go; they now match this folder's containers.
 
 ## In progress
 

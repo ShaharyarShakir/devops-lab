@@ -6,6 +6,7 @@ import (
 	"os/exec"
 	"strings"
 
+	"github.com/ShaharyarShakir/devops-lab/cli/internal/compose"
 	"github.com/ShaharyarShakir/devops-lab/cli/internal/hostcmd"
 	"github.com/spf13/cobra"
 )
@@ -28,8 +29,12 @@ func hostEnv(cmd *cobra.Command) (hostcmd.Env, error) {
 // runningContainers asks podman for this module's running containers of a host.
 // Without podman there is nothing running.
 func runningContainers(root, host string) []string {
+	filter, err := compose.ContainerFilter(root)
+	if err != nil {
+		return nil
+	}
 	out, err := exec.Command("podman", "ps",
-		"--filter", "label=com.docker.compose.project.working_dir="+root,
+		"--filter", filter,
 		"--filter", "label=com.docker.compose.service="+host,
 		"--format", "{{.Names}}").Output()
 	if err != nil {
