@@ -38,6 +38,7 @@ Behaviour to keep: extra arguments pass through; host names match `^[a-z0-9]([a-
 | AWS | `aws up --backend floci\|aws-emulator` |
 | Other | `oncall`, `prefetch`, `ui`, `join`, `logs`, `bugreport` |
 
+- `up`, `down`, `status`, `reset` and `doctor` take a module name (`up containers`). Without one, or with `ansible`, they act on the Ansible lab. An unknown name is an error. `reset <module>` asks for `yes`.
 - `reset` without an exercise resets the Ansible lab; an argument with a `/` names an exercise to reset.
 - `TODO(decision)`: where Ansible-specific commands live in Go (for example `lab ansible ...`) while old spellings keep working.
 

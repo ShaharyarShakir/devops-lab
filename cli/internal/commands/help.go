@@ -16,6 +16,8 @@ Lab lifecycle:
   status                    Show Compose service status
   down                      Remove lab containers and network
   reset                     Tear down lab and remove SSH keys
+  up|status|down|reset|doctor MODULE
+                            Act on another module, such as containers
   version                   Print the lab version
 
 Host management:
