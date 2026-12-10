@@ -1,3 +1,31 @@
 #!/usr/bin/env bash
-# Shim: the lab CLI lives in the Ansible module until the Go port replaces it.
-exec "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/modules/ansible/lab" "$@"
+# Build the Go CLI in cli/ when it is out of date, then run it in the Ansible
+# module. Everything else the lab does is in cli/.
+set -Eeuo pipefail
+
+repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+bin="$repo/cli/bin/lab"
+
+fail() {
+  printf 'error: %s\n' "$*" >&2
+  exit 1
+}
+
+# Build outside the module folder: it must see the user's PATH.
+if [[ ! -x "$bin" ]] ||
+  [[ -n "$(find "$repo/cli" "$repo/flake.lock" -type f -not -path "$repo/cli/bin/*" -newer "$bin")" ]]; then
+  if command -v go >/dev/null 2>&1; then
+    go -C "$repo/cli" build -o bin/lab ./cmd/lab ||
+      fail 'building the lab CLI failed; see the Go output above, or run: nix develop'
+  elif command -v nix >/dev/null 2>&1; then
+    nix develop "$repo" --command go -C "$repo/cli" build -o bin/lab ./cmd/lab ||
+      fail 'building the lab CLI failed; see the output above (Nix needs the flakes feature enabled)'
+  else
+    fail 'Go or Nix is required to build the lab CLI; install one of them'
+  fi
+  # go leaves an unchanged binary untouched; mark it as up to date.
+  touch "$bin"
+fi
+
+cd "$repo/modules/ansible"
+exec "$bin" "$@"
