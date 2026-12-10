@@ -35,7 +35,7 @@ func New(args ...string) *cobra.Command {
 	root.SetFlagErrorFunc(func(_ *cobra.Command, err error) error {
 		return fmt.Errorf("%w; %s", err, helpHint)
 	})
-	root.AddCommand(newDoctor(), newRegenerateInventory(), newRemoveHost(), newAddHost(), newHosts(), newInventory())
+	root.AddCommand(newDoctor(), newRegenerateInventory(), newRemoveHost(), newAddHost(), newHosts(), newInventory(), newPing(), newFacts(), newPlay(), newDown(), newReset(), newStatus(), newVersion())
 	invoked := ""
 	if len(args) > 0 {
 		invoked = args[0]

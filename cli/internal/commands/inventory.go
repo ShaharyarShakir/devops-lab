@@ -17,7 +17,7 @@ func newInventory() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			return compose.RunForge(env, "ansible-inventory", append([]string{"-i", "inventory/lab/hosts.yml", "--graph"}, args...)...)
+			return compose.RunForge(env, "ansible-inventory", append([]string{"-i", inventoryFile, "--graph"}, args...)...)
 		},
 	}
 }
