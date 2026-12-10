@@ -32,6 +32,7 @@ Convenience commands:
   shell HOST                SSH into a managed host
 
 Exercises:
+  watch                     Check on every save and advance
   list                      List the exercises and your progress
   verify [EXERCISE]         Check an exercise (default: the current one)
   hint [EXERCISE]           Show one more hint
