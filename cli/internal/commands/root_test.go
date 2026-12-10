@@ -10,8 +10,7 @@ import (
 
 func run(args ...string) (string, error) {
 	var out bytes.Buffer
-	cmd := New()
-	cmd.SetArgs(args)
+	cmd := New(args...)
 	cmd.SetOut(&out)
 	cmd.SetErr(&out)
 	err := cmd.Execute()

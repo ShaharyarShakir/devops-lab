@@ -9,8 +9,9 @@ import (
 
 const helpHint = "run 'lab --help' to see what is available"
 
-// New returns the root command. Add each ported command here.
-func New() *cobra.Command {
+// New returns the root command for args, the command line without the program
+// name. Add each ported command here.
+func New(args ...string) *cobra.Command {
 	root := &cobra.Command{
 		Use:   "lab",
 		Short: "Local DevOps lab",
@@ -35,5 +36,11 @@ func New() *cobra.Command {
 		return fmt.Errorf("%w; %s", err, helpHint)
 	})
 	root.AddCommand(newDoctor(), newRegenerateInventory(), newRemoveHost(), newAddHost(), newHosts(), newInventory(), newPing(), newFacts(), newPlay(), newDown(), newReset(), newStatus(), newVersion())
+	invoked := ""
+	if len(args) > 0 {
+		invoked = args[0]
+	}
+	root.AddCommand(passthroughCommands(invoked)...)
+	root.SetArgs(append([]string{}, args...)) // nil would mean os.Args
 	return root
 }

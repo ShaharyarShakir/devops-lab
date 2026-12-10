@@ -201,7 +201,7 @@ case "$cmd" in
     ;;
 
   ansible*)
-    run_forge_tool "$cmd" "$@"
+    run_go "$cmd" "$@"
     ;;
 
   inventory)
@@ -209,7 +209,7 @@ case "$cmd" in
     ;;
 
   lint)
-    run_forge_tool ansible-lint "$@"
+    run_go lint "$@"
     ;;
 
   hosts)
@@ -257,8 +257,7 @@ case "$cmd" in
     ;;
 
   exec)
-    (($# > 0)) || fail 'usage: ./lab exec COMMAND [ARGS...]'
-    run_forge_tool "$@"
+    run_go exec "$@"
     ;;
 
   down)

@@ -24,9 +24,9 @@ The Bash CLI in `modules/ansible/lab` is current. The Go CLI (Cobra + Bubble Tea
 | `ping`, `facts` (Go) | Ping hosts; run `playbooks/01_facts.yml` |
 | `play PLAYBOOK [ARGS...]` (Go) | Run a playbook |
 | `shell HOST` | SSH to a host as `learner` |
-| `ansible*` | Pass through to that tool in the `forge` container |
-| `lint` | `ansible-lint` |
-| `exec COMMAND` | Run a command in the `forge` container |
+| `ansible*` (Go) | Pass through to that tool in the `forge` container |
+| `lint` (Go) | `ansible-lint` |
+| `exec COMMAND` (Go) | Run a command in the `forge` container |
 
 Behaviour to keep: extra arguments pass through; host names match `^[a-z0-9]([a-z0-9-]*[a-z0-9])?$`, max 63 characters; free ports are taken from 2230-2299 first.
 
