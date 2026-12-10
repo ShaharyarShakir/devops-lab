@@ -56,7 +56,7 @@ Every module (built-in, Ops Pack, user-made) provides `up`, `down`, `status`, `d
 - Types: fix the config, fix the live system (fault injection), build to spec.
 - Checks verify outcomes (clean `terraform plan`, `kubectl wait`, HTTP 200), never exact text.
 - Each exercise sets up and tears down its own environment. Progress lives in `.lab/progress`.
-- Solutions are on a separate branch; CI applies each and confirms its check passes.
+- Solutions are in `solutions/`; CI applies each and confirms its checks fail before and pass after.
 - CLI: `lab watch|list|hint|verify|reset <ex>|new-exercise|pack add <git-url>|track <cert>`.
 
 ### Sandbox
