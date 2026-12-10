@@ -50,7 +50,6 @@ Read at session start; update at the end. Last updated: 2026-12-10.
 ## Open questions
 
 - Project name and license (leaning Apache 2.0).
-- `reset`: the Ansible lab today, an exercise in the plan.
 - Can Floci or AWS Emulator delegate ECS and Lambda calls to `lab-compute`? The compute design depends on it.
 - Gitea or Forgejo. Vagrant and Packer or alternatives.
 - Protect `main` on GitHub?

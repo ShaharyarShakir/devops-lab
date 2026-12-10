@@ -35,7 +35,7 @@ func New(args ...string) *cobra.Command {
 		}
 		return fmt.Errorf("%w; %s", err, helpHint)
 	})
-	root.AddCommand(newDoctor(), newRegenerateInventory(), newRemoveHost(), newAddHost(), newHosts(), newInventory(), newUp(), newStudio(), newShell(), newPing(), newFacts(), newPlay(), newDown(), newReset(), newStatus(), newVersion(), newList())
+	root.AddCommand(newDoctor(), newRegenerateInventory(), newRemoveHost(), newAddHost(), newHosts(), newInventory(), newUp(), newStudio(), newShell(), newPing(), newFacts(), newPlay(), newDown(), newReset(), newStatus(), newVersion(), newList(), newVerify(), newHint())
 	setHelp(root)
 	invoked := ""
 	if len(args) > 0 {

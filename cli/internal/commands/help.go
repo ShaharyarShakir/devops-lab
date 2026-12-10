@@ -33,6 +33,9 @@ Convenience commands:
 
 Exercises:
   list                      List the exercises and your progress
+  verify [EXERCISE]         Check an exercise (default: the current one)
+  hint [EXERCISE]           Show one more hint
+  reset EXERCISE            Start an exercise over
 
 Ansible CLI passthrough:
   ansible ARGS...

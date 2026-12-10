@@ -2,6 +2,7 @@
 package compose
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"io"
@@ -118,6 +119,32 @@ func EnsureKey(env Env) error {
 func nonEmpty(path string) bool {
 	info, err := os.Stat(path)
 	return err == nil && info.Size() > 0
+}
+
+// CaptureForge runs script with sh in a disposable forge container, with dir
+// mounted as the working folder and the given environment, and returns its
+// output and exit status.
+func CaptureForge(env Env, dir string, vars []string, script string) ([]byte, int, error) {
+	var out bytes.Buffer
+	env.In, env.Out, env.Err = nil, &out, &out
+	args := []string{"run", "--rm", "--no-deps", "-T", "-v", dir + ":/exercise", "-w", "/exercise"}
+	for _, v := range vars {
+		args = append(args, "-e", v)
+	}
+	cmd, err := Command(env, append(args, "--entrypoint", "sh", "forge", "-c", script)...)
+	if err != nil {
+		return nil, 0, err
+	}
+	if err := EnsureKey(env); err != nil {
+		return nil, 0, err
+	}
+	var exit *exec.ExitError
+	if err := cmd.Run(); errors.As(err, &exit) {
+		return out.Bytes(), exit.ExitCode(), nil
+	} else if err != nil {
+		return out.Bytes(), 0, fmt.Errorf("cannot run podman-compose: %w; check it with ./lab doctor", err)
+	}
+	return out.Bytes(), 0, nil
 }
 
 // RunForge runs tool in a disposable forge container with args, creating the
