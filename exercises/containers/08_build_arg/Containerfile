@@ -1,0 +1,4 @@
+FROM docker.io/library/busybox:1.37
+ARG VERSION
+ENV APP_VERSION=$VERSION
+CMD ["sh", "-c", "echo version $APP_VERSION"]

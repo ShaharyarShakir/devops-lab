@@ -1,0 +1,19 @@
+apiVersion: lab/v1alpha1
+title: The greeting ignores its argument
+difficulty: medium
+type: fix-config
+requires: [containers]
+teardown:
+  - |
+    podman rmi -f lab-ex07 >/dev/null 2>&1 || true
+checks:
+  - run: |
+      podman build -q -t lab-ex07 . && test "$(podman run --rm lab-ex07)" = "hello lab"
+    fail: 'With no argument the container must print "hello lab".'
+  - run: |
+      podman build -q -t lab-ex07 . && test "$(podman run --rm lab-ex07 world)" = "hello world"
+    fail: 'podman run lab-ex07 world must print "hello world". The argument is ignored: make ENTRYPOINT the fixed command and CMD its default argument.'
+hints:
+  - 'Arguments after the image name replace CMD and are appended to ENTRYPOINT.'
+  - 'sh -c "..." takes its script as one string, so extra arguments never reach echo. Use ENTRYPOINT for echo and CMD for the default word.'
+docs: https://docs.podman.io/en/latest/markdown/podman-run.1.html

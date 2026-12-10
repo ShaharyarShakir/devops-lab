@@ -1,0 +1,19 @@
+apiVersion: lab/v1alpha1
+title: The container never gets healthy
+difficulty: medium
+type: fix-config
+requires: [containers]
+teardown:
+  - |
+    podman rm -f -t 0 lab-ex09 >/dev/null 2>&1 || true
+checks:
+  - run: |
+      podman rm -f -t 0 lab-ex09 >/dev/null 2>&1; sh run.sh >/dev/null && sleep 2 && test "$(podman inspect -f "{{.State.Running}}" lab-ex09)" = true
+    fail: 'The container is not running 2 seconds after it started.'
+  - run: |
+      podman healthcheck run lab-ex09
+    fail: 'The health check fails. See what it does: podman inspect lab-ex09. Make it test the port the server really listens on.'
+hints:
+  - 'podman healthcheck run lab-ex09 runs the check once and shows its exit status.'
+  - 'Compare the port in --health-cmd with the port httpd gets in -p.'
+docs: https://docs.podman.io/en/latest/markdown/podman-healthcheck-run.1.html

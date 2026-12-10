@@ -21,7 +21,7 @@ From the repository root:
 
 ## Exercises
 
-Five exercises in `exercises/containers/`: build, foreground process, ports, volumes, registry. Run `./lab list`, then `./lab verify containers/01_containerfile`.
+Ten exercises in `exercises/containers/`: build, foreground process, ports, volumes, registry, multi-stage build, ENTRYPOINT and CMD, build arguments, health checks, compose. Run `./lab list`, then `./lab verify containers/01_containerfile`.
 
 They run your own rootless Podman on this machine. Everything they create is named `lab-...`.
 

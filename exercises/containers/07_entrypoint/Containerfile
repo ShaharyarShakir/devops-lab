@@ -1,0 +1,2 @@
+FROM docker.io/library/busybox:1.37
+ENTRYPOINT ["sh", "-c", "echo hello lab"]
