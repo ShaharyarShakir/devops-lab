@@ -23,7 +23,7 @@ The Bash CLI in `modules/ansible/lab` is current. The Go CLI (Cobra + Bubble Tea
 | `inventory [ARGS...]` (Go) | Show the inventory graph; arguments go to `ansible-inventory` |
 | `ping`, `facts` (Go) | Ping hosts; run `playbooks/01_facts.yml` |
 | `play PLAYBOOK [ARGS...]` (Go) | Run a playbook |
-| `shell HOST` | SSH to a host as `learner` |
+| `shell HOST` (Go) | SSH to a host as `learner` |
 | `ansible*` (Go) | Pass through to that tool in the `forge` container |
 | `lint` (Go) | `ansible-lint` |
 | `exec COMMAND` (Go) | Run a command in the `forge` container |
