@@ -1,6 +1,6 @@
 # cli/
 
-The Go CLI (Cobra; Bubble Tea later). Ported: `doctor`, `regenerate-inventory`, `remove-host`, `add-host`, `hosts`, `inventory`. Project overview: [../AGENTS.md](../AGENTS.md).
+The Go CLI (Cobra; Bubble Tea later). Ported: `doctor`, `regenerate-inventory`, `remove-host`, `add-host`, `hosts`, `inventory`, `version`, `status`, `down`, `reset`. Project overview: [../AGENTS.md](../AGENTS.md).
 
 Read [../docs/specs/cli.md](../docs/specs/cli.md) first: command list and porting rules.
 
