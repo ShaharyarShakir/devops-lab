@@ -186,8 +186,7 @@ case "$cmd" in
     ;;
 
   status)
-    check
-    "${COMPOSE[@]}" ps
+    run_go status "$@"
     ;;
 
   ping)
@@ -286,11 +285,7 @@ case "$cmd" in
     ;;
 
   version)
-    if [[ -f VERSION ]]; then
-      head -n 1 VERSION
-    else
-      echo 'unknown (no VERSION file)'
-    fi
+    run_go version "$@"
     ;;
 
   help|-h|--help)

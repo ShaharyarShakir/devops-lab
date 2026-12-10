@@ -1,6 +1,6 @@
 # Status
 
-Read at session start; update at the end. Last updated: 2026-12-06.
+Read at session start; update at the end. Last updated: 2026-12-10.
 
 ## Done
 
@@ -16,6 +16,9 @@ Read at session start; update at the end. Last updated: 2026-12-06.
 - `add-host` ported to Go; no longer picks ports of lab services (2225, 3000, 8443).
 - `hosts` ported to Go; `up`, `studio` and `shell` read it.
 - `inventory` ported to Go; passes arguments and exit status on. `scripts/lab_hosts.sh` deleted.
+- Shared compose and SSH key helpers in `internal/compose`.
+- `version` ported to Go.
+- `status` ported to Go.
 
 ## In progress
 
