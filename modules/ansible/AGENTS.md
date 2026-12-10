@@ -17,6 +17,5 @@ Needs `.env` here (see [README](../../README.md)). All must pass before and afte
 
 ## Known bugs: do not patch in Bash, fix in the Go port
 
-- `up`, `status` and `ping` fail without `.env`.
-- `down` and `reset` filter on `ansible-lab_`, but the Compose project name comes from the folder name.
+- `up` fails without `.env`.
 - `tests/test_hosts_management.bats` is empty.
