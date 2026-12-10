@@ -1,9 +1,6 @@
 package commands
 
 import (
-	"os"
-	"os/exec"
-
 	"github.com/ShaharyarShakir/devops-lab/cli/internal/compose"
 	"github.com/spf13/cobra"
 )
@@ -16,11 +13,10 @@ func newInventory() *cobra.Command {
 		DisableFlagParsing: true,
 		Args:               cobra.ArbitraryArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			root, err := os.Getwd()
+			env, err := composeEnv(cmd)
 			if err != nil {
 				return err
 			}
-			env := compose.Env{Root: root, In: cmd.InOrStdin(), Out: cmd.OutOrStdout(), Err: cmd.ErrOrStderr(), LookPath: exec.LookPath}
 			return compose.RunForge(env, "ansible-inventory", append([]string{"-i", "inventory/lab/hosts.yml", "--graph"}, args...)...)
 		},
 	}
