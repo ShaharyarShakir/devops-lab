@@ -11,22 +11,22 @@ The Bash CLI in `modules/ansible/lab` is current. The Go CLI (Cobra + Bubble Tea
 | `doctor` (Go) | Print OS and tool paths; require podman and podman-compose |
 | `up` | Create the SSH key if missing; build and start managed hosts |
 | `studio` | Start hosts and browser VS Code on 127.0.0.1:8443; generate `STUDIO_PASSWORD` |
-| `status` | Compose service status |
-| `down` | Remove lab containers and network; keep volumes and keys |
-| `reset` | `down`, then delete the lab SSH key |
-| `version` | First line of `VERSION` |
+| `status` (Go) | Compose service status |
+| `down` (Go) | Remove lab containers and network; keep volumes and keys |
+| `reset` (Go) | `down`, then delete the lab SSH key |
+| `version` (Go) | First line of `VERSION` |
 | `help`, `-h`, `--help` | Usage |
 | `hosts` (Go) | List hosts from `.lab/config/hosts.yml` |
 | `add-host NAME [--port PORT]` (Go) | Add a host in `linux`; regenerate inventories and `compose.yml`. Never takes a port of another host or lab service |
 | `remove-host NAME` (Go) | Remove after typing `yes`; regenerate. Warns about the original hosts and running containers |
 | `regenerate-inventory` (Go) | Regenerate inventories and `compose.yml` from `hosts.yml` and `templates/`; create `hosts.yml` from the default if missing |
 | `inventory [ARGS...]` (Go) | Show the inventory graph; arguments go to `ansible-inventory` |
-| `ping`, `facts` | Ping hosts; run `playbooks/01_facts.yml` |
-| `play PLAYBOOK [ARGS...]` | Run a playbook |
-| `shell HOST` | SSH to a host as `learner` |
-| `ansible*` | Pass through to that tool in the `forge` container |
-| `lint` | `ansible-lint` |
-| `exec COMMAND` | Run a command in the `forge` container |
+| `ping`, `facts` (Go) | Ping hosts; run `playbooks/01_facts.yml` |
+| `play PLAYBOOK [ARGS...]` (Go) | Run a playbook |
+| `shell HOST` (Go) | SSH to a host as `learner` |
+| `ansible*` (Go) | Pass through to that tool in the `forge` container |
+| `lint` (Go) | `ansible-lint` |
+| `exec COMMAND` (Go) | Run a command in the `forge` container |
 
 Behaviour to keep: extra arguments pass through; host names match `^[a-z0-9]([a-z0-9-]*[a-z0-9])?$`, max 63 characters; free ports are taken from 2230-2299 first.
 

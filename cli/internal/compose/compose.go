@@ -29,18 +29,30 @@ var required = []string{"SEMAPHORE_ADMIN_PASSWORD", "SEMAPHORE_ACCESS_KEY_ENCRYP
 // Command returns a podman-compose command for the module, connected to env's
 // streams. It requires podman and podman-compose.
 func Command(env Env, args ...string) (*exec.Cmd, error) {
-	if _, err := env.LookPath("podman"); err != nil {
-		return nil, errors.New("podman is required; install it with your package manager and make sure it is on PATH (./lab doctor checks)")
+	if _, err := lookTools(env); err != nil {
+		return nil, err
 	}
 	pc, err := env.LookPath("podman-compose")
 	if err != nil {
-		return nil, errors.New("podman-compose is required; install it with your package manager and make sure it is on PATH (./lab doctor checks)")
+		return nil, err
 	}
 	cmd := exec.Command(pc, append([]string{"-f", "compose.yml"}, args...)...)
 	cmd.Dir = env.Root
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = env.In, env.Out, env.Err
 	cmd.Env = append(os.Environ(), placeholders(env.Root)...)
 	return cmd, nil
+}
+
+// lookTools checks for podman and podman-compose and returns podman's path.
+func lookTools(env Env) (string, error) {
+	podman, err := env.LookPath("podman")
+	if err != nil {
+		return "", errors.New("podman is required; install it with your package manager and make sure it is on PATH (./lab doctor checks)")
+	}
+	if _, err := env.LookPath("podman-compose"); err != nil {
+		return "", errors.New("podman-compose is required; install it with your package manager and make sure it is on PATH (./lab doctor checks)")
+	}
+	return podman, nil
 }
 
 // placeholders gives a dummy value to each required variable that neither the

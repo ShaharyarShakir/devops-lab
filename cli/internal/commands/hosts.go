@@ -5,7 +5,9 @@ import (
 	"os"
 	"os/exec"
 	"strings"
+	"syscall"
 
+	"github.com/ShaharyarShakir/devops-lab/cli/internal/compose"
 	"github.com/ShaharyarShakir/devops-lab/cli/internal/hostcmd"
 	"github.com/spf13/cobra"
 )
@@ -28,8 +30,12 @@ func hostEnv(cmd *cobra.Command) (hostcmd.Env, error) {
 // runningContainers asks podman for this module's running containers of a host.
 // Without podman there is nothing running.
 func runningContainers(root, host string) []string {
+	filter, err := compose.ContainerFilter(root)
+	if err != nil {
+		return nil
+	}
 	out, err := exec.Command("podman", "ps",
-		"--filter", "label=com.docker.compose.project.working_dir="+root,
+		"--filter", filter,
 		"--filter", "label=com.docker.compose.service="+host,
 		"--format", "{{.Names}}").Output()
 	if err != nil {
@@ -107,6 +113,27 @@ func newHosts() *cobra.Command {
 				return err
 			}
 			return hostcmd.List(env)
+		},
+	}
+}
+
+func newShell() *cobra.Command {
+	return &cobra.Command{
+		Use:   "shell HOST",
+		Short: "SSH into a managed host",
+		// The Bash command ignored extra arguments; keep that.
+		DisableFlagParsing: true,
+		Args:               cobra.ArbitraryArgs,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			env, err := hostEnv(cmd)
+			if err != nil {
+				return err
+			}
+			host := ""
+			if len(args) > 0 {
+				host = args[0]
+			}
+			return hostcmd.Shell(env, hostcmd.SSH{LookPath: exec.LookPath, Exec: syscall.Exec}, host)
 		},
 	}
 }
