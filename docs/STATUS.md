@@ -26,6 +26,7 @@ Read at session start; update at the end. Last updated: 2026-12-10.
 - `up`, `studio` ported to Go.
 - `help` ported to Go; every command is now Go.
 - Bash CLI removed; `./lab` only builds and runs the Go CLI.
+- CI: Go test gate and Ansible module gate on pull requests and `main`.
 - `studio` fixed: it failed with "Exec format error", then crash-looped on `HOME=/root`.
 
 ## In progress
@@ -36,12 +37,11 @@ Read at session start; update at the end. Last updated: 2026-12-10.
 
 1. Tier detection in `doctor` (needs the decisions in `docs/specs/tiers.md`).
 2. Tool audit research (separate pass).
-3. v0.1: `lab watch` + 10 exercises, containers and Terraform/Floci modules, CI.
+3. v0.1: `lab watch` + 10 exercises, containers and Terraform/Floci modules.
 
 ## Known problems
 
 - Other known bugs: see [modules/ansible/AGENTS.md](../modules/ansible/AGENTS.md).
-- No CI.
 - `.claude/settings.json` rules are untested in a live session.
 - Semaphore was not run after the move.
 - `down` and `reset` stop at the shared `ansible-lab` network while another checkout has containers, even stopped ones.

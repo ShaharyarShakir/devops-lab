@@ -16,7 +16,7 @@ Full plan (labs, tools, architecture, roadmap): [docs/PLANNING.md](docs/PLANNING
 
 ## Current state
 
-A working Podman Ansible lab: four Ubuntu SSH hosts and a Go CLI (Cobra; Bubble Tea later) run through `./lab`. See [cli/AGENTS.md](cli/AGENTS.md). No exercises, tiers or CI yet.
+A working Podman Ansible lab: four Ubuntu SSH hosts and a Go CLI (Cobra; Bubble Tea later) run through `./lab`. See [cli/AGENTS.md](cli/AGENTS.md). No exercises or tiers yet.
 
 ## Decisions
 
@@ -101,4 +101,4 @@ Planned: `workspace/` (learner projects).
 
 ## Definition of done
 
-Code, tests, docs, and CI green. CI does not exist yet: until it does, run the module's test gate and report the result.
+Code, tests, docs, and CI green ([.github/workflows/ci.yml](.github/workflows/ci.yml): Go test gate and module test gate).
