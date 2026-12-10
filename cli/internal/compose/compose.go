@@ -61,14 +61,15 @@ func placeholders(root string) []string {
 	data, _ := os.ReadFile(filepath.Join(root, ".env")) // no .env: all are unset
 	var vars []string
 	for _, name := range required {
-		if os.Getenv(name) == "" && !setIn(string(data), name) {
+		if os.Getenv(name) == "" && !DotenvSets(string(data), name) {
 			vars = append(vars, name+"=unused")
 		}
 	}
 	return vars
 }
 
-func setIn(dotenv, name string) bool {
+// DotenvSets reports whether the .env content gives name a non-empty value.
+func DotenvSets(dotenv, name string) bool {
 	for _, line := range strings.Split(dotenv, "\n") {
 		line = strings.TrimPrefix(strings.TrimSpace(line), "export ")
 		if value, ok := strings.CutPrefix(line, name+"="); ok && value != "" {

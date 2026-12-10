@@ -23,6 +23,7 @@ Read at session start; update at the end. Last updated: 2026-12-10.
 - `ping`, `facts`, `play` ported to Go.
 - `ansible*`, `lint`, `exec` ported to Go.
 - `shell` ported to Go.
+- `up`, `studio` ported to Go.
 
 ## In progress
 
@@ -30,16 +31,18 @@ Read at session start; update at the end. Last updated: 2026-12-10.
 
 ## Next
 
-1. Port the next command (`version`, `status`, `ping`, `facts`, `play`, the `ansible*` passthrough, `lint`, `exec` can reuse `internal/compose`), or tier detection in `doctor` (needs the decisions in `docs/specs/tiers.md`).
+1. Port `help`, then replace the Bash shim; or tier detection in `doctor` (needs the decisions in `docs/specs/tiers.md`).
 2. Tool audit research (separate pass).
-3. v0.1: rest of the Go CLI, `lab watch` + 10 exercises, containers and Terraform/Floci modules, CI.
+3. v0.1: `lab watch` + 10 exercises, containers and Terraform/Floci modules, CI.
 
 ## Known problems
 
-- Bash CLI bugs: see [modules/ansible/AGENTS.md](../modules/ansible/AGENTS.md). Fix in the Go port only.
+- Other known bugs: see [modules/ansible/AGENTS.md](../modules/ansible/AGENTS.md).
 - No CI.
 - `.claude/settings.json` rules are untested in a live session.
-- `studio` and Semaphore were not run after the move. `tests/test_hosts_management.sh` passes, but does not check exit codes.
+- `studio` exits with "Exec format error": `docker/studio/entrypoint.sh` has a blank line before `#!`. Semaphore was not run after the move.
+- `down` and `reset` stop at the shared `ansible-lab` network while another checkout has containers, even stopped ones.
+- `tests/test_hosts_management.sh` passes, but does not check exit codes.
 
 ## Open questions
 
