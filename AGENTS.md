@@ -70,6 +70,7 @@ A working Podman Ansible lab: four Ubuntu SSH hosts and a Go CLI (Cobra; Bubble 
 | --- | --- |
 | `lab` | CLI entry point |
 | `modules/ansible/` | The Ansible lab |
+| `modules/aws/` | Local AWS API (Floci) |
 | `modules/containers/` | Registry for the containers lab |
 | `modules/hosts/` | Reusable Ubuntu SSH host image |
 | `cli/` | Go CLI |
