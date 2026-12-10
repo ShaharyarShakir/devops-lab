@@ -24,6 +24,7 @@ Read at session start; update at the end. Last updated: 2026-12-10.
 - `ansible*`, `lint`, `exec` ported to Go.
 - `shell` ported to Go.
 - `up`, `studio` ported to Go.
+- `studio` fixed: it failed with "Exec format error", then crash-looped on `HOME=/root`.
 
 ## In progress
 
@@ -40,7 +41,7 @@ Read at session start; update at the end. Last updated: 2026-12-10.
 - Other known bugs: see [modules/ansible/AGENTS.md](../modules/ansible/AGENTS.md).
 - No CI.
 - `.claude/settings.json` rules are untested in a live session.
-- `studio` exits with "Exec format error": `docker/studio/entrypoint.sh` has a blank line before `#!`. Semaphore was not run after the move.
+- Semaphore was not run after the move.
 - `down` and `reset` stop at the shared `ansible-lab` network while another checkout has containers, even stopped ones.
 - `tests/test_hosts_management.sh` passes, but does not check exit codes.
 

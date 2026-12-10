@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
@@ -18,7 +17,7 @@ exec setpriv \
   --reuid=coder \
   --regid=coder \
   --init-groups \
-  env PASSWORD="$PASSWORD" \
+  env HOME=/home/coder PASSWORD="$PASSWORD" \
   code-server \
     --bind-addr 0.0.0.0:8443 \
     --auth password \
