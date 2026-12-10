@@ -1,0 +1,15 @@
+apiVersion: lab/v1alpha1
+title: Undefined variable
+difficulty: easy
+type: fix-config
+requires: [ansible]
+teardown:
+  - "ansible beacon -m file -a 'path=/tmp/lab-ex05 state=absent'"
+checks:
+  - run: "ansible beacon -m file -a 'path=/tmp/lab-ex05 state=absent' && ansible-playbook site.yml"
+    fail: "The playbook fails. Read which variable is undefined."
+  - run: "ansible beacon -m shell -a 'grep -qx port=8080 /tmp/lab-ex05'"
+    fail: "/tmp/lab-ex05 on beacon must contain port=8080."
+hints:
+  - "Compare the name that is defined with the name that is used."
+docs: https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_variables.html

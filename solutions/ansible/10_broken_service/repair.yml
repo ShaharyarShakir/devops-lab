@@ -1,0 +1,12 @@
+# On atlas, the learner user can no longer read /etc/lab-ex10/app.conf.
+# Repair the host: with this playbook, or by hand with ./lab shell atlas.
+---
+- name: Exercise
+  hosts: atlas
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Let everyone read the configuration
+      ansible.builtin.file:
+        path: /etc/lab-ex10/app.conf
+        mode: "0644"

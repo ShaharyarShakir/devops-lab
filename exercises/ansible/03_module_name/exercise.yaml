@@ -1,0 +1,16 @@
+apiVersion: lab/v1alpha1
+title: Find the right module
+difficulty: easy
+type: fix-config
+requires: [ansible]
+teardown:
+  - "ansible beacon -m file -a 'path=/tmp/lab-ex03 state=absent'"
+checks:
+  - run: "ansible beacon -m file -a 'path=/tmp/lab-ex03 state=absent' && ansible-playbook site.yml"
+    fail: "The playbook fails. Read which module or parameter Ansible rejects."
+  - run: "ansible beacon -m shell -a 'grep -qx hello /tmp/lab-ex03'"
+    fail: "/tmp/lab-ex03 on beacon must contain the line hello."
+hints:
+  - "Ansible says it cannot resolve a module."
+  - "List modules with ./lab ansible-doc -l and search for copy."
+docs: https://docs.ansible.com/ansible/latest/collections/ansible/builtin/copy_module.html

@@ -1,0 +1,12 @@
+# Only hosts in the database group may get /tmp/lab-ex08.
+---
+- name: Exercise
+  hosts: linux
+  gather_facts: false
+  tasks:
+    - name: Mark the database host
+      ansible.builtin.copy:
+        dest: /tmp/lab-ex08
+        content: "database\n"
+        mode: "0644"
+      when: "'database' in group_names"

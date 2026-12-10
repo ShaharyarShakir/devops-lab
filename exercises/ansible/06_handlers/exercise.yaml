@@ -1,0 +1,15 @@
+apiVersion: lab/v1alpha1
+title: The handler never runs
+difficulty: medium
+type: fix-config
+requires: [ansible]
+teardown:
+  - "ansible beacon -m shell -a 'rm -f /tmp/lab-ex06.conf /tmp/lab-ex06.reloaded'"
+checks:
+  - run: "ansible beacon -m shell -a 'rm -f /tmp/lab-ex06.conf /tmp/lab-ex06.reloaded' && ansible-playbook site.yml"
+    fail: "The playbook fails. Does the notified handler exist?"
+  - run: "ansible beacon -m shell -a 'test -f /tmp/lab-ex06.reloaded'"
+    fail: "The handler did not run: /tmp/lab-ex06.reloaded is missing."
+hints:
+  - "A task notifies a handler by its name."
+docs: https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_handlers.html

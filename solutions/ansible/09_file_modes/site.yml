@@ -1,0 +1,12 @@
+# site.yml must write /tmp/lab-ex09 on atlas, readable and writable by
+# its owner only.
+---
+- name: Exercise
+  hosts: atlas
+  gather_facts: false
+  tasks:
+    - name: Write the secret
+      ansible.builtin.copy:
+        dest: /tmp/lab-ex09
+        content: "token\n"
+        mode: "0600"

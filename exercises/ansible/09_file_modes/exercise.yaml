@@ -1,0 +1,16 @@
+apiVersion: lab/v1alpha1
+title: Strange permissions
+difficulty: medium
+type: fix-config
+requires: [ansible]
+teardown:
+  - "ansible atlas -m file -a 'path=/tmp/lab-ex09 state=absent'"
+checks:
+  - run: "ansible atlas -m file -a 'path=/tmp/lab-ex09 state=absent' && ansible-playbook site.yml"
+    fail: "The playbook fails; read the error."
+  - run: "ansible atlas -m shell -a 'test \"$(stat -c %a /tmp/lab-ex09)\" = 600'"
+    fail: "The mode of /tmp/lab-ex09 is not 600. Check it with ./lab ansible atlas -m command -a \"stat -c %a /tmp/lab-ex09\"."
+hints:
+  - "YAML reads 600 as a decimal number."
+  - "Write file modes as quoted strings with a leading zero."
+docs: https://docs.ansible.com/ansible/latest/collections/ansible/builtin/copy_module.html

@@ -1,0 +1,18 @@
+apiVersion: lab/v1alpha1
+title: Run it twice
+difficulty: medium
+type: fix-config
+requires: [ansible]
+teardown:
+  - "ansible beacon -m file -a 'path=/tmp/lab-ex07 state=absent'"
+checks:
+  - run: "ansible beacon -m file -a 'path=/tmp/lab-ex07 state=absent' && ansible-playbook site.yml"
+    fail: "The playbook fails; read the error."
+  - run: "ansible-playbook site.yml > /tmp/second && grep -q 'changed=0 ' /tmp/second || { cat /tmp/second; false; }"
+    fail: "The second run still reports a change. Use a module that checks before it writes."
+  - run: "ansible beacon -m shell -a 'test \"$(grep -cx \"allow app\" /tmp/lab-ex07)\" = 1'"
+    fail: "/tmp/lab-ex07 must contain \"allow app\" exactly once."
+hints:
+  - "shell runs its command every time."
+  - "There is a module that makes sure one line is in a file."
+docs: https://docs.ansible.com/ansible/latest/collections/ansible/builtin/lineinfile_module.html

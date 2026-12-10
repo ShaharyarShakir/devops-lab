@@ -1,0 +1,19 @@
+# When the configuration changes, the handler must run and create
+# /tmp/lab-ex06.reloaded on beacon.
+---
+- name: Exercise
+  hosts: beacon
+  gather_facts: false
+  tasks:
+    - name: Write the configuration
+      ansible.builtin.copy:
+        dest: /tmp/lab-ex06.conf
+        content: "workers=4\n"
+        mode: "0644"
+      notify: Reload the service
+  handlers:
+    - name: Reload the service
+      ansible.builtin.copy:
+        dest: /tmp/lab-ex06.reloaded
+        content: "reloaded\n"
+        mode: "0644"

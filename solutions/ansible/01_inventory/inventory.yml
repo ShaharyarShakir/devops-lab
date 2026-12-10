@@ -1,0 +1,9 @@
+# Both hosts must answer a ping. SSH listens on port 22 inside the lab network.
+all:
+  vars:
+    ansible_user: learner
+    ansible_ssh_private_key_file: /run/lab/id_ed25519
+  hosts:
+    atlas:
+      ansible_port: 22
+    beacon:

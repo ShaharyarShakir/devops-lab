@@ -72,7 +72,7 @@ A working Podman Ansible lab: four Ubuntu SSH hosts and a Go CLI (Cobra; Bubble 
 | `modules/ansible/` | The Ansible lab |
 | `modules/hosts/` | Reusable Ubuntu SSH host image |
 | `cli/` | Go CLI |
-| `exercises/` | Learn-mode exercises (none yet) |
+| `exercises/`, `solutions/` | Learn-mode exercises and their solutions |
 | `docs/` | Plan, specs, decisions, status, glossary, tool audit |
 
 Planned: `workspace/` (learner projects).

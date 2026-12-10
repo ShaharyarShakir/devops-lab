@@ -1,0 +1,11 @@
+# site.yml must write the line "hello" to /tmp/lab-ex03 on beacon.
+---
+- name: Exercise
+  hosts: beacon
+  gather_facts: false
+  tasks:
+    - name: Write the greeting
+      ansible.builtin.copyfile:
+        dest: /tmp/lab-ex03
+        content: "hello\n"
+        mode: "0644"
