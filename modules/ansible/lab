@@ -8,7 +8,6 @@ SSH_DIR="$ROOT/.lab/ssh"
 PRIVATE_KEY="$SSH_DIR/id_ed25519"
 PUBLIC_KEY="$PRIVATE_KEY.pub"
 COMPOSE=(podman-compose -f compose.yml)
-INVENTORY="inventory/lab/hosts.yml"
 PROJECT_PREFIX="ansible-lab_"
 NETWORK_NAME="ansible-lab"
 
@@ -213,29 +212,15 @@ case "$cmd" in
     ;;
 
   ping)
-    run_forge_tool ansible \
-      -i "$INVENTORY" \
-      -m ansible.builtin.ping \
-      all "$@"
+    run_go ping "$@"
     ;;
 
   facts)
-    run_forge_tool ansible-playbook \
-      -i "$INVENTORY" \
-      playbooks/01_facts.yml "$@"
+    run_go facts "$@"
     ;;
 
   play)
-    (($# > 0)) || fail 'usage: ./lab play PLAYBOOK [ARGS...]'
-
-    playbook="$1"
-    shift
-
-    [[ -f "$playbook" ]] || fail "playbook not found: $playbook"
-
-    run_forge_tool ansible-playbook \
-      -i "$INVENTORY" \
-      "$playbook" "$@"
+    run_go play "$@"
     ;;
 
   ansible*)
