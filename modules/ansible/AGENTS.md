@@ -17,5 +17,5 @@ Needs `.env` here (see [README](../../README.md)). All must pass before and afte
 
 ## Known bugs: do not patch in Bash, fix in the Go port
 
-- `up` and `ping` fail without `.env`.
+- `up` fails without `.env`.
 - `tests/test_hosts_management.bats` is empty.

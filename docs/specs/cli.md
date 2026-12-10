@@ -21,8 +21,8 @@ The Bash CLI in `modules/ansible/lab` is current. The Go CLI (Cobra + Bubble Tea
 | `remove-host NAME` (Go) | Remove after typing `yes`; regenerate. Warns about the original hosts and running containers |
 | `regenerate-inventory` (Go) | Regenerate inventories and `compose.yml` from `hosts.yml` and `templates/`; create `hosts.yml` from the default if missing |
 | `inventory [ARGS...]` (Go) | Show the inventory graph; arguments go to `ansible-inventory` |
-| `ping`, `facts` | Ping hosts; run `playbooks/01_facts.yml` |
-| `play PLAYBOOK [ARGS...]` | Run a playbook |
+| `ping`, `facts` (Go) | Ping hosts; run `playbooks/01_facts.yml` |
+| `play PLAYBOOK [ARGS...]` (Go) | Run a playbook |
 | `shell HOST` | SSH to a host as `learner` |
 | `ansible*` | Pass through to that tool in the `forge` container |
 | `lint` | `ansible-lint` |
