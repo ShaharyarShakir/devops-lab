@@ -149,18 +149,24 @@ Maintenance and license status of every tool. Filled from research passes. Rows 
 
 | Tool | Latest release | License | Verdict | Alternative |
 | --- | --- | --- | --- | --- |
-| OpenBao | - | - | unverified | - |
-| Vault | - | - | unverified | OpenBao |
-| SOPS | - | - | unverified | - |
-| age | - | - | unverified | - |
-| Trivy | - | - | unverified | - |
-| Gitleaks | - | - | unverified | - |
-| cosign | - | - | unverified | - |
-| Kyverno | - | - | unverified | - |
-| Falco | - | - | unverified | - |
-| Syft | - | - | unverified | - |
-| Conftest | - | - | unverified | - |
-| OPA | - | - | unverified | - |
+| OpenBao | v2.7.3 (2026-11-19) | MPL-2.0 | KEEP | - |
+| Vault | v2.2.2 (2026-11-12) | BUSL-1.1 | REPLACE | OpenBao |
+| SOPS | v3.13.3 (2026-07-23) | MPL-2.0 | KEEP | - |
+| age | v1.4.0 (2026-12-01) | BSD-3-Clause | KEEP | - |
+| Trivy | v0.77.0 (2026-12-01) | Apache-2.0 | WATCH | Grype |
+| Gitleaks | v8.30.1 (2026-03-21) | MIT | KEEP | - |
+| cosign | v3.1.6 (2026-11-25) | Apache-2.0 | KEEP | - |
+| Kyverno | v1.20.0 (2026-11-12) | Apache-2.0 | KEEP | - |
+| Falco | 0.45.2 (2026-10-29) | Apache-2.0 | WATCH | - |
+| Syft | v1.57.2 (2026-11-16) | Apache-2.0 | KEEP | - |
+| Conftest | v0.71.1 (2026-10-06) | Apache-2.0 | KEEP | - |
+| OPA | v1.23.2 (2026-12-09) | Apache-2.0 | KEEP | - |
+
+- Vault is BUSL-1.1 (licensor IBM). OpenBao (MPL-2.0, OpenSSF) is the default; use Vault only for comparison. Keep the lab on the OpenBao API.
+- Trivy was compromised in March 2026 (CVE-2026-33634): malicious binary v0.69.4, tags of `trivy-action` and `setup-trivy` force-pushed, and Docker Hub images v0.69.5 and v0.69.6. Never pin by tag. Pin actions to a full commit SHA (`trivy-action` v0.35.0 is `57a97c7e7821a5776cebc9bb87c984fa69cba8f1`; re-check it on the release page) and pin binaries by version plus checksum or digest. Never use `latest`. Verify the signature with cosign. Treat secrets used by unpinned runs from 2026-03-19 to 2026-03-24 as leaked. Sources: [Aqua](https://www.aquasec.com/blog/trivy-supply-chain-attack/), [advisory](https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23). Grype (not audited) is the fallback.
+- Falco needs kernel access: the modern eBPF probe needs BTF and a BPF ring buffer (about kernel 5.8+) and capabilities such as CAP_SYS_BPF, CAP_SYS_PERFMON, CAP_SYS_RESOURCE and CAP_SYS_PTRACE (or privileged), plus host PID visibility. It cannot run inside a rootless Podman container, so run it as a rootful container or host service. Gate it behind a tier that allows this. TODO(verify): rootless Podman behavior and the exact capability set for the current release.
+- Gitleaks has had no release since 2026-03 but the repository is active.
+- GitHub reports Conftest as NOASSERTION but its LICENSE is Apache-2.0.
 
 ## 12 Networking
 
@@ -198,22 +204,33 @@ Maintenance and license status of every tool. Filled from research passes. Rows 
 
 | Tool | Latest release | License | Verdict | Alternative |
 | --- | --- | --- | --- | --- |
-| MLflow | - | - | unverified | - |
-| DVC | - | - | unverified | - |
-| BentoML | - | - | unverified | - |
-| FastAPI | - | - | unverified | - |
-| Kubeflow | - | - | unverified | - |
-| Ollama | - | - | unverified | - |
-| llama.cpp | - | - | unverified | - |
-| LiteLLM | - | - | unverified | - |
-| Langfuse | - | - | unverified | - |
-| promptfoo | - | - | unverified | - |
-| pgvector | - | - | unverified | - |
-| Qdrant | - | - | unverified | - |
-| OpenCost | - | - | unverified | - |
-| Infracost | - | - | unverified | - |
-| dbt | - | - | unverified | - |
-| Dagster | - | - | unverified | - |
-| Great Expectations | - | - | unverified | - |
-| containerlab | - | - | unverified | - |
-| Mattermost | - | - | unverified | - |
+| MLflow | v3.18.1 (2026-12-09) | Apache-2.0 | KEEP | - |
+| DVC | 3.67.1 (2026-03-31) | Apache-2.0 | WATCH | - |
+| BentoML | v1.4.40 (2026-10-23) | Apache-2.0 | KEEP | - |
+| FastAPI | 0.166.0 (2026-12-09) | MIT | KEEP | - |
+| Kubeflow | manifests 26.10.0 (2026-11-06) | Apache-2.0 | WATCH | - |
+| Ollama | v0.40.21 (2026-12-04) | MIT | KEEP | - |
+| llama.cpp | v1.1.1 (2026-12-04) | MIT | KEEP | - |
+| LiteLLM | v1.113.1 (2026-12-09) | MIT (enterprise/ dir proprietary) | WATCH | - |
+| Langfuse | v4.97.0 (2026-12-10) | MIT (ee/ dirs proprietary) | WATCH | - |
+| promptfoo | 0.127.0 (2026-12-02) | MIT | KEEP | - |
+| pgvector | v1.0.0 (2026-12-08, tag) | PostgreSQL | KEEP | - |
+| Qdrant | v1.20.3 (2026-12-01) | Apache-2.0 | KEEP | - |
+| OpenCost | v1.121.5 (2026-11-25) | Apache-2.0 | KEEP | - |
+| Infracost | v0.10.54 (2026-12-03) | Apache-2.0 | WATCH | - |
+| dbt | dbt-core v2.0.15 (2026-12-03) | Apache-2.0 | KEEP | - |
+| Dagster | 1.13.32 (2026-12-04) | Apache-2.0 | KEEP | - |
+| Great Expectations | 1.25.0 (2026-11-12) | Apache-2.0 | WATCH | - |
+| containerlab | v0.83.0 (2026-11-07) | BSD-3-Clause | KEEP | - |
+| Mattermost | v12.1.1 (2026-12-01) | AGPL-3.0 / MIT builds (EE commercial) | WATCH | - |
+
+- LiteLLM: MIT core. The `litellm/enterprise/` directory is under a separate commercial license (SSO, audit logs and similar). Use only the OSS proxy.
+- Langfuse: MIT core. `ee/` directories are under a commercial license. Self-host without a license key; do not use Langfuse Cloud. The v4 stack needs ClickHouse, which is heavy for low tiers.
+- Mattermost: source is AGPL-3.0 or commercial, the compiled builds from Mattermost are MIT, and enterprise features need a paid license. Running the official image is fine. Consider Zulip or Rocket.Chat only if this becomes a problem (not audited).
+- Great Expectations: now under the `fivetran` org (moved from `great-expectations`). Apache-2.0. The paid GX Cloud is optional; use GX Core only.
+- Kubeflow: `kubeflow/kubeflow` no longer holds code. Each subproject (Pipelines, Trainer, Katib, ...) releases separately; the version shown is `kubeflow/manifests`. Heavy; needs a Kubernetes tier.
+- DVC: the repo is now `treeverse/dvc`. Last release 2026-03-31. Watch activity.
+- Infracost: free CLI works offline for estimates, but the pricing API needs a free API key (cloud sign-up). Check before using.
+- dbt: `dbt-labs/dbt-core` now redirects to `dbt-labs/dbt` (v2.x). TODO(verify): confirm the dbt-core v2 license terms before use.
+- pgvector: tag v1.0.0; no GitHub release is published. Date is the tagged commit.
+- No audited Ops Pack tool is archived.
