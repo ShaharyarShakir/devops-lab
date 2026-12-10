@@ -14,6 +14,6 @@ Test gate, from the repo root:
 - `./lab` at the repository root builds the CLI and runs it in `modules/ansible/`; `modules/ansible/lab` calls it.
 - One command per branch. Keep each name, arguments, exit status and file effects.
 - Fix [known bugs](../modules/ansible/AGENTS.md) with a test each.
-- Host configuration: `internal/labhosts`. Generated files: `internal/generate`. Host commands: `internal/hostcmd`. Atomic writes: `internal/atomicfile`. Test module copies: `internal/labtest`. Running podman-compose, the SSH key and the forge container: `internal/compose` (`composeEnv` in commands). Reuse them; do not parse `hosts.yml` again.
+- Host configuration: `internal/labhosts`. Generated files: `internal/generate`. Host commands: `internal/hostcmd`. Atomic writes: `internal/atomicfile`. Test module copies: `internal/labtest`. Modules with a `module.yaml`: `internal/module`. Running podman-compose, the SSH key and the forge container: `internal/compose` (`composeEnv` in commands). Reuse them; do not parse `hosts.yml` again.
 - Shared logic goes in packages used by every command; do not duplicate it per module.
 - Every error says what went wrong and how to fix it. No telemetry.

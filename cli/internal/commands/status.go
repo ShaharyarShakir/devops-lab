@@ -2,11 +2,12 @@ package commands
 
 import (
 	"github.com/ShaharyarShakir/devops-lab/cli/internal/compose"
+	"github.com/ShaharyarShakir/devops-lab/cli/internal/module"
 	"github.com/spf13/cobra"
 )
 
 func newStatus() *cobra.Command {
-	return &cobra.Command{
+	return forModule(&cobra.Command{
 		Use:   "status",
 		Short: "Show Compose service status",
 		// The Bash command ignored all arguments; keep that.
@@ -23,5 +24,7 @@ func newStatus() *cobra.Command {
 			}
 			return ps.Run()
 		},
-	}
+	}, func(m module.Module, env compose.Env) error {
+		return m.Status(env, module.Real())
+	})
 }

@@ -7,7 +7,7 @@ import (
 )
 
 func newUp() *cobra.Command {
-	return lifecycleCommand("up", "Build and start managed hosts", lifecycle.Up)
+	return forModule(lifecycleCommand("up", "Build and start managed hosts", lifecycle.Up), startModule)
 }
 
 func newStudio() *cobra.Command {
