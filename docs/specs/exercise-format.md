@@ -1,6 +1,6 @@
 # Exercise format
 
-Status: draft. `./lab list` reads it; the runner is not built yet.
+Status: draft. `list`, `verify`, `hint` and `reset <exercise>` use it.
 
 ## Layout
 
