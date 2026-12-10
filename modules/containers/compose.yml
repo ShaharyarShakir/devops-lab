@@ -1,0 +1,16 @@
+name: lab-containers
+services:
+  registry:
+    image: docker.io/library/registry:3.1.4
+    environment:
+      # Distribution exports traces by default; keep the lab silent.
+      OTEL_TRACES_EXPORTER: none
+      # Lets exercises remove the tags they pushed.
+      REGISTRY_STORAGE_DELETE_ENABLED: "true"
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - registry:/var/lib/registry
+    restart: unless-stopped
+volumes:
+  registry:

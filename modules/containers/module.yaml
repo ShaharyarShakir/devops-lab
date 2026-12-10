@@ -1,0 +1,9 @@
+# TODO(decision): manifest name and fields; see docs/specs/module-contract.md.
+apiVersion: lab/v1alpha1
+name: containers
+description: Build, run and publish containers with Podman and a local registry
+tier: lite
+health:
+  - http://127.0.0.1:5000/v2/
+versions:
+  registry: 3.1.4
