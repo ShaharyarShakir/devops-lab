@@ -34,60 +34,6 @@ run_go() {
   exec "$bin" "$@"
 }
 
-usage() {
-  cat <<'HELP'
-Usage: ./lab COMMAND [ARGS...]
-
-Lab lifecycle:
-  doctor                    Check prerequisites
-  up                        Build and start managed hosts
-  studio                    Start the hosts and browser-based VS Code
-  status                    Show Compose service status
-  down                      Remove lab containers and network
-  reset                     Tear down lab and remove SSH keys
-  version                   Print the lab version
-
-Host management:
-  hosts                     List all managed hosts
-  add-host NAME [--port PORT] Add a host to the lab
-  remove-host NAME          Remove a host from the lab
-  regenerate-inventory      Regenerate inventories from host configuration
-  inventory [ARGS...]       Show the inventory graph
-
-Convenience commands:
-  ping [ARGS...]            Ping all managed hosts
-  facts [ARGS...]            Gather host facts
-  play PLAYBOOK [ARGS...]   Run an Ansible playbook
-  shell HOST                SSH into a managed host
-
-Ansible CLI passthrough:
-  ansible ARGS...
-  ansible-playbook ARGS...
-  ansible-inventory ARGS...
-  ansible-vault ARGS...
-  ansible-doc ARGS...
-  ansible-galaxy ARGS...
-  ansible-config ARGS...
-  ansible-console ARGS...
-  ansible-pull ARGS...
-  ansible-test ARGS...
-  lint [ARGS...]
-  exec COMMAND [ARGS...]
-
-Examples:
-  ./lab ping
-  ./lab facts
-  ./lab play playbooks/10_baseline.yml
-  ./lab ansible web -m ansible.builtin.command -a uptime
-  ./lab ansible-inventory --graph
-  ./lab lint
-  ./lab studio
-  ./lab hosts
-  ./lab add-host foo --port 2230
-  ./lab remove-host foo
-HELP
-}
-
 cmd="${1:-help}"
 if (($#)); then
   shift
@@ -171,11 +117,10 @@ case "$cmd" in
     ;;
 
   help|-h|--help)
-    usage
+    run_go help
     ;;
 
   *)
-    usage >&2
-    fail "unknown command: $cmd"
+    run_go "$cmd" "$@"
     ;;
 esac
