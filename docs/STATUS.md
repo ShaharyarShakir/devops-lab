@@ -24,6 +24,7 @@ Read at session start; update at the end. Last updated: 2026-12-10.
 - `ansible*`, `lint`, `exec` ported to Go.
 - `shell` ported to Go.
 - `up`, `studio` ported to Go.
+- `help` ported to Go; every command is now Go.
 - `studio` fixed: it failed with "Exec format error", then crash-looped on `HOME=/root`.
 
 ## In progress
@@ -32,7 +33,7 @@ Read at session start; update at the end. Last updated: 2026-12-10.
 
 ## Next
 
-1. Port `help`, then replace the Bash shim; or tier detection in `doctor` (needs the decisions in `docs/specs/tiers.md`).
+1. Replace the Bash shim; or tier detection in `doctor` (needs the decisions in `docs/specs/tiers.md`).
 2. Tool audit research (separate pass).
 3. v0.1: `lab watch` + 10 exercises, containers and Terraform/Floci modules, CI.
 

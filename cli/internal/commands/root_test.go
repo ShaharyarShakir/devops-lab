@@ -17,24 +17,38 @@ func run(args ...string) (string, error) {
 	return out.String(), err
 }
 
-func TestNoArgumentsPrintsHelp(t *testing.T) {
-	out, err := run()
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
+func TestHelpPrintsUsage(t *testing.T) {
+	for _, args := range [][]string{{}, {"help"}, {"-h"}, {"--help"}, {"help", "up", "--nope"}} {
+		out, err := run(args...)
+		if err != nil || out != usageText {
+			t.Errorf("%q: got %q, %v", args, out, err)
+		}
 	}
-	if !strings.Contains(out, "Local DevOps lab") {
-		t.Errorf("help text missing, got:\n%s", out)
+}
+
+func TestUsageListsEveryCommand(t *testing.T) {
+	for _, cmd := range New().Commands() {
+		if !cmd.Hidden && cmd.Name() != "help" && !strings.Contains(usageText, "\n  "+cmd.Name()) {
+			t.Errorf("usage does not list %s", cmd.Name())
+		}
 	}
 }
 
 func TestErrorsSayHowToFix(t *testing.T) {
 	for _, arg := range []string{"nope", "--nope"} {
-		_, err := run(arg)
+		var out, errOut bytes.Buffer
+		cmd := New(arg)
+		cmd.SetOut(&out)
+		cmd.SetErr(&errOut)
+		err := cmd.Execute()
 		if err == nil {
 			t.Fatalf("%s: expected an error", arg)
 		}
-		if msg := err.Error(); !strings.Contains(msg, arg) || !strings.Contains(msg, "lab --help") {
+		if msg := err.Error(); !strings.Contains(msg, arg) || !strings.Contains(msg, "./lab help") {
 			t.Errorf("%s: unhelpful error: %s", arg, msg)
+		}
+		if out.Len() != 0 || errOut.String() != usageText {
+			t.Errorf("%s: usage must go to stderr only", arg)
 		}
 	}
 }

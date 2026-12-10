@@ -1,6 +1,6 @@
 # CLI
 
-The Bash CLI in `modules/ansible/lab` is current. The Go CLI (Cobra + Bubble Tea, in `cli/`) has the commands marked (Go); only `help` is still Bash.
+The Bash CLI in `modules/ansible/lab` is current. The Go CLI (Cobra + Bubble Tea, in `cli/`) has the commands marked (Go); every command is ported.
 
 `./lab` builds `cli/bin/lab` when it is missing or older than the sources, with `go` or else `nix develop`.
 
@@ -15,7 +15,7 @@ The Bash CLI in `modules/ansible/lab` is current. The Go CLI (Cobra + Bubble Tea
 | `down` (Go) | Remove lab containers and network; keep volumes and keys |
 | `reset` (Go) | `down`, then delete the lab SSH key |
 | `version` (Go) | First line of `VERSION` |
-| `help`, `-h`, `--help` | Usage |
+| `help`, `-h`, `--help` (Go) | Usage |
 | `hosts` (Go) | List hosts from `.lab/config/hosts.yml` |
 | `add-host NAME [--port PORT]` (Go) | Add a host in `linux`; regenerate inventories and `compose.yml`. Never takes a port of another host or lab service |
 | `remove-host NAME` (Go) | Remove after typing `yes`; regenerate. Warns about the original hosts and running containers |

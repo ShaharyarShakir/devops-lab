@@ -7,7 +7,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-const helpHint = "run 'lab --help' to see what is available"
+const helpHint = "run './lab help' to see what is available"
 
 // New returns the root command for args, the command line without the program
 // name. Add each ported command here.
@@ -15,12 +15,9 @@ func New(args ...string) *cobra.Command {
 	root := &cobra.Command{
 		Use:   "lab",
 		Short: "Local DevOps lab",
-		Long: "Local DevOps lab.\n\n" +
-			"The Go CLI is being ported from the Bash ./lab one command at a time.\n" +
-			"Use ./lab for everything that is not listed here.",
-		Args: func(_ *cobra.Command, args []string) error {
+		Args: func(cmd *cobra.Command, args []string) error {
 			if len(args) > 0 {
-				return fmt.Errorf("unknown command %q; %s", args[0], helpHint)
+				return unknown(cmd, "unknown command: "+args[0])
 			}
 			return nil
 		},
@@ -32,10 +29,14 @@ func New(args ...string) *cobra.Command {
 		SilenceUsage:      true,
 		CompletionOptions: cobra.CompletionOptions{DisableDefaultCmd: true},
 	}
-	root.SetFlagErrorFunc(func(_ *cobra.Command, err error) error {
+	root.SetFlagErrorFunc(func(cmd *cobra.Command, err error) error {
+		if cmd == cmd.Root() {
+			return unknown(cmd, err.Error())
+		}
 		return fmt.Errorf("%w; %s", err, helpHint)
 	})
 	root.AddCommand(newDoctor(), newRegenerateInventory(), newRemoveHost(), newAddHost(), newHosts(), newInventory(), newUp(), newStudio(), newShell(), newPing(), newFacts(), newPlay(), newDown(), newReset(), newStatus(), newVersion())
+	setHelp(root)
 	invoked := ""
 	if len(args) > 0 {
 		invoked = args[0]
