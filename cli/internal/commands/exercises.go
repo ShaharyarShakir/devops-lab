@@ -2,10 +2,12 @@ package commands
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/ShaharyarShakir/devops-lab/cli/internal/compose"
 	"github.com/ShaharyarShakir/devops-lab/cli/internal/exercise"
@@ -193,4 +195,26 @@ func resetExercise(cmd *cobra.Command, id string) error {
 		return err
 	}
 	return session.Reset(ex)
+}
+
+func newWatch() *cobra.Command {
+	return &cobra.Command{
+		Use:   "watch",
+		Short: "Check the current exercise on every save and move on when it passes",
+		Args:  cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			repo, list, progress, err := exercises()
+			if err != nil {
+				return err
+			}
+			session, err := newSession(cmd, repo)
+			if err != nil {
+				return err
+			}
+			return session.Watch(context.Background(), list, progress, func(context.Context) error {
+				time.Sleep(time.Second)
+				return nil
+			})
+		},
+	}
 }

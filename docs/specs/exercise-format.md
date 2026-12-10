@@ -1,6 +1,6 @@
 # Exercise format
 
-Status: draft. `list`, `verify`, `hint` and `reset <exercise>` use it.
+Status: draft. `watch`, `list`, `verify`, `hint` and `reset <exercise>` use it.
 
 ## Layout
 
