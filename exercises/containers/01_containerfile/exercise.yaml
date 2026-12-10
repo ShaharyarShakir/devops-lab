@@ -1,0 +1,21 @@
+apiVersion: lab/v1alpha1
+title: The image does not build
+difficulty: easy
+type: fix-config
+requires: [containers]
+teardown:
+  - |
+    podman rm -f -t 0 lab-ex01 >/dev/null 2>&1 || true
+  - |
+    podman rmi -f lab-ex01 >/dev/null 2>&1 || true
+checks:
+  - run: |
+      podman build -q -t lab-ex01 .
+    fail: 'The image does not build; read the error from podman above.'
+  - run: |
+      test "$(podman run --rm lab-ex01)" = "hello from the lab"
+    fail: 'The container does not print the message from message.txt.'
+hints:
+  - 'Read which file the build cannot find.'
+  - 'Compare the COPY line with the files next to the Containerfile.'
+docs: https://docs.podman.io/en/latest/markdown/podman-build.1.html

@@ -1,0 +1,2 @@
+FROM docker.io/library/busybox:1.37
+CMD ["echo", "published"]

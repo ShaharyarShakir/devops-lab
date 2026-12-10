@@ -1,0 +1,18 @@
+apiVersion: lab/v1alpha1
+title: The push fails
+difficulty: medium
+type: fix-config
+requires: [containers]
+teardown:
+  - |
+    curl -s -X DELETE http://127.0.0.1:5000/v2/lab-ex05/manifests/1.0 >/dev/null || true
+  - |
+    podman rmi -f lab-ex05 >/dev/null 2>&1 || true
+checks:
+  - run: |
+      curl -s -X DELETE http://127.0.0.1:5000/v2/lab-ex05/manifests/1.0 >/dev/null; sh push.sh && curl -sS --fail http://127.0.0.1:5000/v2/lab-ex05/tags/list | grep -q '"1.0"'
+    fail: 'The registry does not have lab-ex05:1.0; read the push error above.'
+hints:
+  - './lab status containers shows where the registry listens.'
+  - 'The lab registry speaks plain HTTP; podman push needs --tls-verify=false for it.'
+docs: https://docs.podman.io/en/latest/markdown/podman-push.1.html

@@ -1,0 +1,18 @@
+apiVersion: lab/v1alpha1
+title: The page cannot be reached
+difficulty: medium
+type: fix-config
+requires: [containers]
+teardown:
+  - |
+    podman rm -f -t 0 lab-ex03 >/dev/null 2>&1 || true
+  - |
+    podman rmi -f lab-ex03 >/dev/null 2>&1 || true
+checks:
+  - run: |
+      podman rm -f -t 0 lab-ex03 >/dev/null 2>&1; sh run.sh && curl -sS --fail --max-time 3 --retry 5 --retry-delay 1 --retry-all-errors http://127.0.0.1:18180/
+    fail: 'Nothing answers on http://127.0.0.1:18180/. Check which port the server listens on, and that port 18180 is free.'
+hints:
+  - '-p takes host address, host port, container port.'
+  - 'The Containerfile says which port httpd listens on.'
+docs: https://docs.podman.io/en/latest/markdown/podman-run.1.html

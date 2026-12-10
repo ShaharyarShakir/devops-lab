@@ -1,0 +1,18 @@
+apiVersion: lab/v1alpha1
+title: The web server exits at once
+difficulty: medium
+type: fix-config
+requires: [containers]
+teardown:
+  - |
+    podman rm -f -t 0 lab-ex02 >/dev/null 2>&1 || true
+  - |
+    podman rmi -f lab-ex02 >/dev/null 2>&1 || true
+checks:
+  - run: |
+      podman rm -f -t 0 lab-ex02 >/dev/null 2>&1; podman build -q -t lab-ex02 . && podman run -d --name lab-ex02 lab-ex02 >/dev/null && sleep 2 && test "$(podman inspect -f "{{.State.Running}}" lab-ex02)" = true
+    fail: 'The container is not running 2 seconds after it started.'
+hints:
+  - 'A container stops when its first process ends. See: podman ps -a'
+  - 'httpd goes to the background by default. Look for its foreground option: podman run --rm docker.io/library/busybox:1.37 httpd --help'
+docs: https://docs.podman.io/en/latest/markdown/podman-run.1.html

@@ -1,0 +1,19 @@
+apiVersion: lab/v1alpha1
+title: The data disappears
+difficulty: medium
+type: fix-config
+requires: [containers]
+teardown:
+  - |
+    podman volume rm -f lab-ex04 >/dev/null 2>&1 || true
+checks:
+  - run: |
+      podman volume rm -f lab-ex04 >/dev/null 2>&1; sh run.sh
+    fail: 'The second container cannot read the note.'
+  - run: |
+      podman volume exists lab-ex04 && podman run --rm -v lab-ex04:/data docker.io/library/busybox:1.37 cat /data/note | grep -qx "remember me"
+    fail: 'The note is not in a volume named lab-ex04.'
+hints:
+  - 'Each container starts with a fresh file system.'
+  - 'Mount the volume in both containers: -v lab-ex04:/data'
+docs: https://docs.podman.io/en/latest/markdown/podman-volume.1.html
