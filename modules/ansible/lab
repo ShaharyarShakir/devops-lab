@@ -38,22 +38,6 @@ keygen() {
   chmod 644 "$PUBLIC_KEY"
 }
 
-ensure_studio_password() {
-  local env_file="$ROOT/.env"
-
-  [[ -f "$env_file" ]] ||
-    fail '.env is missing; configure the existing Semaphore variables first'
-
-  if ! grep -q '^STUDIO_PASSWORD=.' "$env_file"; then
-    command -v openssl >/dev/null 2>&1 ||
-      fail 'openssl is required to generate a Studio password'
-
-    printf '\nSTUDIO_PASSWORD=%s\n' "$(openssl rand -hex 24)" >> "$env_file"
-    chmod 600 "$env_file"
-    echo 'Generated STUDIO_PASSWORD in .env. Read it locally to sign in.'
-  fi
-}
-
 # Run a command in the disposable Ansible container.
 run_forge_tool() {
   local tool="$1"
@@ -64,17 +48,6 @@ run_forge_tool() {
 
   "${COMPOSE[@]}" run --rm --no-deps \
     --entrypoint "$tool" forge "$@"
-}
-
-# Print the managed host names; the original four if listing them fails.
-lab_host_names() {
-  local -a names=()
-  mapfile -t names < <("$ROOT/lab" hosts 2>/dev/null | awk '/^\s*[a-z0-9][a-z0-9-]*\s+port=/{print $1}' | sort || true)
-  if ((${#names[@]})); then
-    printf '%s\n' "${names[@]}"
-  else
-    printf '%s\n' atlas beacon ledger vaultbox
-  fi
 }
 
 # Run a command that has been ported to the Go CLI in cli/.
@@ -187,24 +160,11 @@ case "$cmd" in
     ;;
 
   up)
-    check
-    keygen
-    mapfile -t _hosts < <(lab_host_names)
-    "${COMPOSE[@]}" up -d --build "${_hosts[@]}"
-    "${COMPOSE[@]}" ps
+    run_go up "$@"
     ;;
 
   studio)
-    check
-    keygen
-    ensure_studio_password
-    mapfile -t _hosts < <(lab_host_names)
-    "${COMPOSE[@]}" up -d --build "${_hosts[@]}" studio
-    "${COMPOSE[@]}" ps
-    echo
-    echo 'Studio:    http://127.0.0.1:8443'
-    echo 'Semaphore: http://127.0.0.1:3000 (if running)'
-    echo 'Read STUDIO_PASSWORD from .env locally to sign in.'
+    run_go studio "$@"
     ;;
 
   status)
