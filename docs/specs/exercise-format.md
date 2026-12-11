@@ -34,6 +34,8 @@ docs: https://docs.ansible.com/
 tracks: []                # cert-track tags
 ```
 
+Starting an exercise starts each module in `requires` (the module named by the first part of its ID, when `requires` is empty). That ID prefix still decides where commands run, so a `requires` list never moves them.
+
 Commands run with `sh -c`, from the learner's copy: for `ansible` in its tool container, for other modules on the host as your user. Exercises that run on the host prefix everything they create with `lab-`. Unknown fields are errors.
 
 ## Types

@@ -1,0 +1,20 @@
+apiVersion: lab/v1alpha1
+title: The object points at nothing
+difficulty: medium
+type: fix-config
+requires: [aws]
+teardown:
+  - |
+    export AWS_ENDPOINT_URL=http://127.0.0.1:4566 AWS_DEFAULT_REGION=us-east-1 AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_PAGER=
+    w=../../../workspace/terraform/03_reference
+    if [ -d "$w/.terraform" ]; then (cd "$w" && TF_VAR_environment=x tofu destroy -auto-approve -input=false -no-color >/dev/null 2>&1) || true; fi
+    aws s3 rb s3://lab-ex03-docs --force >/dev/null 2>&1 || true
+checks:
+  - run: |
+      export AWS_ENDPOINT_URL=http://127.0.0.1:4566 AWS_DEFAULT_REGION=us-east-1 AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_PAGER=; export TF_IN_AUTOMATION=1 TF_PLUGIN_CACHE_DIR="$(cd ../.. && pwd)/.plugin-cache"; mkdir -p "$TF_PLUGIN_CACHE_DIR"
+      tofu init -input=false -no-color >/dev/null && tofu apply -auto-approve -input=false -no-color && aws s3api head-object --bucket lab-ex03-docs --key README.txt >/dev/null
+    fail: "tofu apply failed or lab-ex03-docs/README.txt is missing; read the error above and fix the reference in main.tf."
+hints:
+  - "The error names a resource that does not exist. Compare the names in main.tf."
+  - "A reference is <type>.<name>.<attribute>; the bucket's id is its name."
+docs: https://opentofu.org/docs/language/expressions/references/

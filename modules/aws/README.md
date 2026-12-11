@@ -39,6 +39,10 @@ The AWS CLI is in `nix develop` (or run `nix shell nixpkgs#awscli2`).
 - Create an SQS queue, send and receive a message.
 - Run `./lab down aws` then `./lab up aws`: your bucket is still there. Run `./lab reset aws`: it is gone.
 
+## OpenTofu exercises
+
+Five exercises in `exercises/terraform/` use OpenTofu (`tofu`) against Floci: wrong endpoint, missing argument, bad reference, variable with no value, wrong `for_each`. Run `./lab list`, then `./lab verify terraform/01_endpoint`. They start this module for you, keep their state in `workspace/terraform/<name>/`, and name everything `lab-...`. The first run downloads the AWS provider into `workspace/.plugin-cache/`.
+
 ## Break and fix
 
 - Run `./lab down aws`, then `aws s3 ls`. Read the connection error and fix it.

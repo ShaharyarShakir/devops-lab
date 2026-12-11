@@ -12,7 +12,7 @@
     {
       devShells = forAll (pkgs: {
         default = pkgs.mkShell {
-          packages = [ pkgs.go pkgs.gopls pkgs.podman-compose pkgs.openssh ];
+          packages = [ pkgs.go pkgs.gopls pkgs.podman-compose pkgs.openssh pkgs.opentofu pkgs.awscli2 ];
         };
       });
     };
