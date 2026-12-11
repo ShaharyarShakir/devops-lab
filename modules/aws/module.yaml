@@ -1,0 +1,9 @@
+# TODO(decision): manifest name and fields; see docs/specs/module-contract.md.
+apiVersion: lab/v1alpha1
+name: aws
+description: A local AWS API (Floci) for the AWS CLI, OpenTofu and SDKs
+tier: lite
+health:
+  - http://127.0.0.1:4566/_floci/health
+versions:
+  floci: 2.6.0

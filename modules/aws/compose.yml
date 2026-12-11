@@ -1,0 +1,16 @@
+name: lab-aws
+services:
+  floci:
+    image: docker.io/floci/floci:2.6.0
+    environment:
+      # Keep S3 buckets, state and so on across `down` and `up`; `reset` deletes them.
+      FLOCI_STORAGE_MODE: persistent
+      # The console sidecar needs a container socket; the lab does not mount one.
+      FLOCI_SERVICES_UI_ENABLED: "false"
+    ports:
+      - "127.0.0.1:4566:4566"
+    volumes:
+      - floci-data:/app/data
+    restart: unless-stopped
+volumes:
+  floci-data:
