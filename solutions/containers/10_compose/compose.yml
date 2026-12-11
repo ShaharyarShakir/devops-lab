@@ -1,0 +1,14 @@
+name: lab-ex10
+services:
+  app:
+    image: docker.io/library/busybox:1.37
+    container_name: lab-ex10-app
+    command: ["sh", "-c", "mkdir -p /www && echo hello > /www/index.html && exec httpd -f -p 8000 -h /www"]
+    ports:
+      - "127.0.0.1:18186:8000"
+    depends_on:
+      - db
+  db:
+    image: docker.io/library/busybox:1.37
+    container_name: lab-ex10-db
+    command: ["sleep", "3600"]

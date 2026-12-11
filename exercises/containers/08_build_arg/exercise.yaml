@@ -1,0 +1,19 @@
+apiVersion: lab/v1alpha1
+title: The version is empty
+difficulty: easy
+type: fix-config
+requires: [containers]
+teardown:
+  - |
+    podman rmi -f lab-ex08 >/dev/null 2>&1 || true
+checks:
+  - run: |
+      sh build.sh
+    fail: 'The build fails; read the error from podman above.'
+  - run: |
+      test "$(podman run --rm lab-ex08 printenv APP_VERSION)" = "2.0"
+    fail: 'APP_VERSION inside the container is not 2.0. The build argument VERSION was never given a value: pass it when you build.'
+hints:
+  - 'ARG declares a build-time variable; its value comes from the build command.'
+  - 'podman build --build-arg NAME=value'
+docs: https://docs.podman.io/en/latest/markdown/podman-build.1.html

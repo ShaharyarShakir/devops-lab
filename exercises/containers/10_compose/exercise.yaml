@@ -1,0 +1,21 @@
+apiVersion: lab/v1alpha1
+title: The compose project will not start
+difficulty: hard
+type: fix-config
+requires: [containers]
+teardown:
+  - |
+    podman rm -f -t 0 lab-ex10-app lab-ex10-db >/dev/null 2>&1 || true
+  - |
+    podman network rm -f lab-ex10_default >/dev/null 2>&1 || true
+checks:
+  - run: |
+      podman rm -f -t 0 lab-ex10-app lab-ex10-db >/dev/null 2>&1; podman-compose -p lab-ex10 up -d
+    fail: 'The project does not start; read the error above. A service can only depend on a service defined in the file.'
+  - run: |
+      curl -sS --fail --max-time 3 --retry 5 --retry-delay 1 --retry-all-errors http://127.0.0.1:18186/
+    fail: 'Nothing answers on http://127.0.0.1:18186/. The port after the colon in ports must be the one the server listens on.'
+hints:
+  - 'depends_on lists service names, the keys under services.'
+  - 'ports is host address:host port:container port. Read the port in the httpd command.'
+docs: https://docs.podman.io/en/latest/markdown/podman-run.1.html

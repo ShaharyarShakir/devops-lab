@@ -1,0 +1,5 @@
+FROM docker.io/library/busybox:1.37 AS build
+RUN mkdir /out && printf '#!/bin/sh\necho built in stage one\n' > /out/app && chmod +x /out/app
+
+FROM docker.io/library/busybox:1.37
+CMD ["/app"]
