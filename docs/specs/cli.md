@@ -10,7 +10,7 @@ The CLI is written in Go (Cobra; Bubble Tea later), in `cli/`. `./lab` builds `c
 | `up` | Create the SSH key if missing; build and start managed hosts |
 | `studio` | Start hosts and browser VS Code on 127.0.0.1:8443; generate `STUDIO_PASSWORD` |
 | `status` | Compose service status |
-| `down` | Remove lab containers and network; keep volumes and keys |
+| `down` | Remove lab containers and network; keep volumes and keys. Keeps the shared network, exit 0, while containers of another checkout use it |
 | `reset` | `down`, then delete the lab SSH key |
 | `version` | First line of `VERSION` |
 | `help`, `-h`, `--help` | Usage |
