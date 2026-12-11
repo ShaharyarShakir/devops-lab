@@ -17,4 +17,4 @@ Needs `.env` here (see [README](../../README.md)). All must pass before and afte
 
 ## Known bugs
 
-- `tests/test_hosts_management.bats` is empty.
+None recorded here. See [docs/STATUS.md](../../docs/STATUS.md).
