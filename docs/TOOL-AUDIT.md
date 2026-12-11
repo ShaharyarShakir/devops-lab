@@ -74,12 +74,21 @@ Maintenance and license status of every tool. Filled from research passes. Rows 
 
 | Tool | Latest release | License | Verdict | Alternative |
 | --- | --- | --- | --- | --- |
-| Gitea | - | - | unverified | - |
-| Forgejo | - | - | unverified | - |
-| Actions runner | - | - | unverified | - |
-| act | - | - | unverified | - |
-| gitlab-ci-local | - | - | unverified | - |
-| Jenkins | - | - | unverified | - |
+| Gitea | v28.4.0 (2026-11-15) | MIT | KEEP | Forgejo |
+| Forgejo | v17.0.3 (2026-12-10) | GPL-3.0-or-later | KEEP | Gitea |
+| Actions runner | Forgejo Runner v13.3.0 (2026-12-01) | GPL-3.0-or-later | KEEP | Gitea runner v6.2.0 (MIT) |
+| act | v0.2.99 (2026-11-28) | MIT | KEEP | - |
+| gitlab-ci-local | 4.78.0 (2026-12-08) | MIT | KEEP | - |
+| Jenkins | 2.594 (2026-12-08) | MIT | KEEP | - |
+
+- Forgejo and Gitea are one choice (`TODO(decision)` in PLANNING.md). Pair each forge with its own runner: Forgejo Runner for Forgejo, Gitea runner (formerly `act_runner`, now `gitea/runner`) for Gitea.
+- Forgejo is GPL-3.0-or-later from v9; earlier versions were MIT. Gitea stays MIT. We only run the forge, never link or vendor it, so GPL is acceptable.
+- Governance: Forgejo is run by its contributors, with domains held by the non-profit Codeberg e.V. Gitea is MIT but company-backed (Gitea Ltd). TODO(verify): current Gitea governance.
+- Cadence: both release often. Forgejo shipped v17.0.3 and v15.0.13 (the LTS line) on 2026-12-10. Gitea ships a minor about every two weeks. Forgejo Runner has a v12.13.3 LTS line next to v13.
+- Both support Actions workflows. TODO(verify): telemetry (neither is known to send any; check config defaults), rootless Podman (runners need a Docker-compatible socket from `podman system service`), and idle RAM on each.
+- Recommendation: Forgejo, for community governance and an LTS line. Gitea is the fallback if the project wants a permissive license. Switching is cheap, since both use the same workflow syntax. The decision stays with the owner.
+- act and gitlab-ci-local run workflows locally, with no server. Jenkins is optional.
+- Jenkins 2.594 is the latest weekly release. GitHub also lists a `2.592.1-rc` LTS candidate as the newest tag.
 
 ## 4 IaC
 
