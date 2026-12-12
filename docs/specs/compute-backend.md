@@ -1,6 +1,6 @@
 # lab-compute (microVM backend)
 
-Status: not started. Comes after v0.1. Most of it is undecided.
+Status: the first spike works ([modules/compute](../../modules/compute/README.md)). The service is not started; most of it is undecided.
 
 Our own Go service that runs real Firecracker microVMs behind AWS-style APIs.
 
@@ -48,7 +48,17 @@ build rootfs -> boot -> snapshot -> restore -> running <-> suspended -> terminat
 
 ## First spike
 
-One Firecracker microVM from a Dockerfile image: snapshot, then restore. Then the Lambda MicroVMs API, then Fargate `RunTask`.
+Done: one Firecracker microVM from a Dockerfile image, snapshot, then restore. Next the Lambda MicroVMs API, then Fargate `RunTask`.
+
+Findings (Firecracker 1.15.1, guest kernel 6.1.155, x86_64, 1 vCPU, 128 MiB):
+
+- No root needed with access to `/dev/kvm` and no network.
+- The rootfs comes from `podman export` and `mkfs.ext4 -d` inside `podman unshare`.
+- A full snapshot writes all guest memory to disk.
+- The rootfs is not in the snapshot: restore needs it at the same path, unchanged.
+- Spike choices, not decisions: Podman builds the image; the kernel is the Firecracker CI build pinned in `flake.nix`.
+
+`TODO(verify)`: the spike on aarch64.
 
 ## Not planned
 

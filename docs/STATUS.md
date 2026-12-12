@@ -38,6 +38,7 @@ Read at session start; update at the end. Last updated: 2026-12-12.
 - Container exercises 06-10.
 - Hosts test checks exit codes; `down` keeps a network another checkout uses; Semaphore verified after the move.
 - v0.1 complete.
+- `lab-compute` spike: Firecracker boot, snapshot and restore in `modules/compute/`, CI gate.
 
 ## In progress
 
@@ -45,7 +46,7 @@ Read at session start; update at the end. Last updated: 2026-12-12.
 
 ## Next
 
-1. `lab-compute` spike: one Firecracker microVM, snapshot and restore. See [specs/compute-backend.md](specs/compute-backend.md).
+1. Verify whether Floci can delegate ECS and Lambda calls to `lab-compute`, then the Lambda MicroVMs API. See [specs/compute-backend.md](specs/compute-backend.md).
 2. Decide: Gitea or Forgejo (#43), k3d or kind (#46), Vagrant and Packer replacements (#45). Then the CI/CD and Kubernetes modules.
 
 ## Known problems
