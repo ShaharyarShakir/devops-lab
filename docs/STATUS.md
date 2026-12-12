@@ -1,6 +1,6 @@
 # Status
 
-Read at session start; update at the end. Last updated: 2026-12-10.
+Read at session start; update at the end. Last updated: 2026-12-12.
 
 ## Done
 
@@ -33,27 +33,25 @@ Read at session start; update at the end. Last updated: 2026-12-10.
 
 - Tool audit: containers tools.
 - Containers module: local registry, `up|down|status|reset|doctor containers`, 5 exercises, CI gate.
+- Tool audit, every section.
+- `aws` module (Floci 2.6.0 on 127.0.0.1:4566), OpenTofu exercises, CI gate.
+- Container exercises 06-10.
+- Hosts test checks exit codes; `down` keeps a network another checkout uses; Semaphore verified after the move.
+- v0.1 complete.
 
 ## In progress
 
-Open PRs, merge in any order unless noted:
-- Tool audit, every section: #36, #42-#47.
-- `aws` module (Floci 2.6.0 on 127.0.0.1:4566): #40. OpenTofu exercises: #41, merge after #40.
-- Container exercises 06-10: #48.
-- Fixes: hosts test checks exit codes (#37), `down` keeps a network another checkout uses (#38), Semaphore verified after the move (#39).
+- Nothing.
 
 ## Next
 
-1. v0.1 is done once #40 and #41 merge.
-2. Decide: Gitea or Forgejo (#43), k3d or kind (#46), Vagrant/Packer replacements (#45). Then CI/CD and Kubernetes modules.
+1. `lab-compute` spike: one Firecracker microVM, snapshot and restore. See [specs/compute-backend.md](specs/compute-backend.md).
+2. Decide: Gitea or Forgejo (#43), k3d or kind (#46), Vagrant and Packer replacements (#45). Then the CI/CD and Kubernetes modules.
 
 ## Known problems
 
 - Other known bugs: see [modules/ansible/AGENTS.md](../modules/ansible/AGENTS.md).
 - `.claude/settings.json` rules are untested in a live session.
-- Semaphore was not run after the move (fixed by #39).
-- (Fixed by #38) `down` and `reset` stop at the shared `ansible-lab` network while another checkout has containers, even stopped ones.
-- `tests/test_hosts_management.sh` passes, but does not check exit codes (fixed by #37).
 
 ## Open questions
 
