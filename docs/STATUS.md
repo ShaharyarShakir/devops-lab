@@ -47,7 +47,7 @@ Read at session start; update at the end. Last updated: 2026-12-15.
 ## Next
 
 1. Accept the proposed routing, then build the Lambda MicroVMs API. See [specs/compute-backend.md](specs/compute-backend.md).
-2. Decide: Gitea or Forgejo (#43), k3d or kind (#46), Vagrant and Packer replacements (#45). Then the CI/CD and Kubernetes modules.
+2. Build the CI/CD (Forgejo) and Kubernetes (kind) modules. See [decisions](decisions/README.md).
 
 ## Known problems
 
@@ -58,6 +58,6 @@ Read at session start; update at the end. Last updated: 2026-12-15.
 
 - Project name and license (leaning Apache 2.0).
 - How should Fargate calls reach `lab-compute`? See [specs/compute-backend.md](specs/compute-backend.md).
-- Gitea or Forgejo (see #43). Terraform or OpenTofu as default (see #44). Vagrant and Packer or alternatives.
+- Terraform or OpenTofu as default (see #44).
 - Protect `main` on GitHub?
 - Other `TODO(decision)` and `TODO(verify)` items: `grep -rn "TODO(" docs`.

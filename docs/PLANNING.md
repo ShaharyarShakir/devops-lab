@@ -20,7 +20,7 @@ A Podman Ansible lab: Ubuntu SSH hosts `atlas`, `beacon`, `ledger`, `vaultbox` o
 
 - Linux only. NixOS is the primary dev host; also test Ubuntu and Fedora. Needs cgroups v2 and systemd.
 - Podman rootless by default, Docker fallback. Tools needing a Docker socket use the Podman socket via `DOCKER_HOST`.
-- `TODO(verify)`: which of k3d, kind, libvirt, Kata and KubeVirt work rootless, and what host setup needs root.
+- `TODO(verify)`: which of kind, Lima, libvirt, Kata and KubeVirt work rootless, and what host setup needs root.
 - Toolchain pinned by a Nix flake.
 - CLI in Go (Cobra + Bubble Tea). Bash `./lab` is ported one command at a time and becomes a thin shim; all existing commands keep working.
 - Every lab is a module under `modules/`. Anything repeatable is its own module, so it is written once.
@@ -72,8 +72,8 @@ Every module (built-in, Ops Pack, user-made) provides `up`, `down`, `status`, `d
 
 | Tier | Adds |
 | --- | --- |
-| 8 GB lite | containers, Ansible, CI, Terraform + Floci (Docker-backed), single-node k3d |
-| 16 GB standard | multi-node k3d, GitOps, observability, MLOps, Kata, 1-3B LLMs |
+| 8 GB lite | containers, Ansible, CI, Terraform + Floci (Docker-backed), single-node kind |
+| 16 GB standard | multi-node kind, GitOps, observability, MLOps, Kata, 1-3B LLMs |
 | 32 GB full | whole core, libvirt VMs, KubeVirt, `lab-compute` (needs KVM), 7B LLMs, Incident Simulator |
 | 64 GB pro | VMs as k8s nodes, multi-cluster, Kubeflow |
 | 128 GB+ | everything in parallel, classroom mode, GPU |
@@ -89,12 +89,12 @@ Numbering is final. Maintenance status and license of every tool is `TODO(verify
 | 0 | Foundations | Ubuntu hosts, Bash, Git, tmux, curl, dig, ss, tcpdump, systemd |
 | 1 | Config management | Ansible, ansible-lint, Molecule, Semaphore UI |
 | 2 | Containers | Podman, Docker, Buildah, Compose, local registry, Dive |
-| 3 | CI/CD | Gitea or Forgejo (`TODO(decision)`), Actions runner, act, gitlab-ci-local, Jenkins (opt) |
+| 3 | CI/CD | Forgejo, Forgejo Runner, act, gitlab-ci-local, Jenkins (opt) |
 | 4 | IaC | Terraform, OpenTofu, tflint, Terragrunt (opt) |
 | 5 | AWS emulation | Floci, AWS Emulator, `lab-compute`, AWS CLI |
-| 6 | VMs | KVM/QEMU, libvirt, Terraform libvirt provider, cloud-init, KubeVirt. `TODO(decision)`: Vagrant/Packer are BUSL; consider Incus, kcli, Lima, mkosi |
+| 6 | VMs | KVM/QEMU, libvirt, Terraform libvirt provider, cloud-init, KubeVirt, Lima (no Vagrant or Packer: BUSL) |
 | 7 | MicroVMs | Firecracker, Kata. Path: containers, Kata, KubeVirt, Firecracker via `lab-compute` |
-| 8 | Kubernetes | k3d, kind, kubectl, k9s, Helm, Kustomize, Traefik, cert-manager, MetalLB, metrics-server; teach Gateway API (ingress-nginx is retired) |
+| 8 | Kubernetes | kind, kubectl, k9s, Helm, Kustomize, Traefik, cert-manager, MetalLB, metrics-server; teach Gateway API (ingress-nginx is retired) |
 | 9 | GitOps | Argo CD, Flux (opt) |
 | 10 | Observability | Prometheus, Alertmanager, Grafana, Loki, Tempo, OTel Collector, node-exporter, Alloy (not Promtail or Grafana Agent) |
 | 11 | DevSecOps | OpenBao (or Vault), SOPS + age, Trivy, Gitleaks, cosign, Kyverno, Falco, Syft, Conftest/OPA |
@@ -102,7 +102,7 @@ Numbering is final. Maintenance status and license of every tool is `TODO(verify
 | 13 | Data and backups | PostgreSQL, Redis/Valkey, Restic, Velero, schema migrations |
 | 14 | SRE | k6, Chaos Mesh |
 | 15 | Platform engineering | Crossplane, mini internal developer platform |
-| 16 | Capstone | Gitea/Forgejo, CI (build, test, scan), registry, Argo CD, k3d, observability; infra via Terraform on the AWS backend |
+| 16 | Capstone | Forgejo, CI (build, test, scan), registry, Argo CD, kind, observability; infra via Terraform on the AWS backend |
 
 ### Ops Packs
 

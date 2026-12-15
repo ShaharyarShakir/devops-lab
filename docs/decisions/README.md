@@ -13,3 +13,6 @@ One short record per decision. Add a new one rather than rewriting an old one.
 - [9. Rustlings-style exercises](0009-rustlings-exercises.md)
 - [10. Adaptive tiers](0010-adaptive-tiers.md)
 - [11. Agents never merge or run destructive git operations](0011-no-destructive-git-by-agents.md)
+- [12. Forgejo for CI/CD](0012-forgejo.md)
+- [13. kind for Kubernetes](0013-kind.md)
+- [14. Lima and cloud-init for VMs](0014-lima-and-cloud-init.md)

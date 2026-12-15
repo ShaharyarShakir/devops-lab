@@ -81,12 +81,12 @@ Maintenance and license status of every tool. Filled from research passes. Rows 
 | gitlab-ci-local | 4.78.0 (2026-12-08) | MIT | KEEP | - |
 | Jenkins | 2.594 (2026-12-08) | MIT | KEEP | - |
 
-- Forgejo and Gitea are one choice (`TODO(decision)` in PLANNING.md). Pair each forge with its own runner: Forgejo Runner for Forgejo, Gitea runner (formerly `act_runner`, now `gitea/runner`) for Gitea.
+- Forgejo and Gitea are one choice. Pair each forge with its own runner: Forgejo Runner for Forgejo, Gitea runner (formerly `act_runner`, now `gitea/runner`) for Gitea.
 - Forgejo is GPL-3.0-or-later from v9; earlier versions were MIT. Gitea stays MIT. We only run the forge, never link or vendor it, so GPL is acceptable.
 - Governance: Forgejo is run by its contributors, with domains held by the non-profit Codeberg e.V. Gitea is MIT but company-backed (Gitea Ltd). TODO(verify): current Gitea governance.
 - Cadence: both release often. Forgejo shipped v17.0.3 and v15.0.13 (the LTS line) on 2026-12-10. Gitea ships a minor about every two weeks. Forgejo Runner has a v12.13.3 LTS line next to v13.
 - Both support Actions workflows. TODO(verify): telemetry (neither is known to send any; check config defaults), rootless Podman (runners need a Docker-compatible socket from `podman system service`), and idle RAM on each.
-- Recommendation: Forgejo, for community governance and an LTS line. Gitea is the fallback if the project wants a permissive license. Switching is cheap, since both use the same workflow syntax. The decision stays with the owner.
+- Recommendation: Forgejo, for community governance and an LTS line. Gitea is the fallback if the project wants a permissive license. Switching is cheap, since both use the same workflow syntax. Decided: Forgejo ([decision 12](decisions/0012-forgejo.md)).
 - act and gitlab-ci-local run workflows locally, with no server. Jenkins is optional.
 - Jenkins 2.594 is the latest weekly release. GitHub also lists a `2.592.1-rc` LTS candidate as the newest tag.
 
@@ -144,7 +144,7 @@ Maintenance and license status of every tool. Filled from research passes. Rows 
   - **Incus** runs containers and QEMU VMs, with cloud-init, images and a stable API. Best fit for VM lifecycle (`incus launch --vm`), but the daemon runs as root and users join `incus-admin`.
   - **Lima** is the rootless-first option: per-user QEMU VMs on Linux. Weaker on multi-host networks and not a full lifecycle API.
   - **kcli** is libvirt-only and rolling-versioned. **mkosi** builds images, not VM lifecycle.
-  - Recommend **Incus** for VM lifecycle, **mkosi** for image builds (replaces Packer; outputs disk images that Incus, libvirt and Firecracker can import). Decision stays with the user. TODO(decision): accept the `incus-admin` root-equivalent model, or use Lima for the rootless path.
+  - Decided: **Lima** with cloud-init ([decision 14](decisions/0014-lima-and-cloud-init.md)). Incus and mkosi are not used.
 - Without root:
   - **libvirt `qemu:///session`**: works as a normal user once KVM is usable. Networking is limited to user-mode (passt/slirp). No bridges or libvirt-managed NAT networks.
   - **Incus**: the daemon runs as root. Users in `incus-admin` are root-equivalent. There is no supported rootless daemon. Installing it, `/etc/subuid` and `/etc/subgid` need root. The `incus-user` socket gives restricted per-user projects, but the daemon is still root.
@@ -179,7 +179,7 @@ Maintenance and license status of every tool. Filled from research passes. Rows 
 | metrics-server | v0.9.1 (2026-10-29) | Apache-2.0 | KEEP | - |
 | Gateway API | v1.7.0 (2026-10-29) | Apache-2.0 | KEEP | - |
 
-- Default to kind. Its docs cover rootless Podman (`KIND_EXPERIMENTAL_PROVIDER=podman`). k3d calls Podman support experimental and is documented for Podman v4 and higher only. Both are checked against 2026-12-10 GitHub data.
+- Decided: kind ([decision 13](decisions/0013-kind.md)). Its docs cover rootless Podman (`KIND_EXPERIMENTAL_PROVIDER=podman`). k3d calls Podman support experimental and is documented for Podman v4 and higher only. Both are checked against 2026-12-10 GitHub data.
 - Both need the rootless Podman socket (`systemctl --user enable --now podman.socket`; k3d also needs `DOCKER_HOST` set to it) and cgroup v2.
 - Rootless clusters need cgroup delegation. The cpu controller is delegated by default on systemd 252 and later. To delegate all controllers, add a `[Service]` drop-in with `Delegate=yes` under `/etc/systemd/system/user@.service.d/` and run `systemctl daemon-reload`. That edit needs root, so `lab doctor` should print the steps and the learner runs them.
 - If the drop-in is not enough (reported on NixOS and openSUSE), wrap the command: `systemd-run --scope --user -p Delegate=yes kind create cluster`.

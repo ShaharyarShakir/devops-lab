@@ -16,8 +16,8 @@ Status: `lab doctor` detects the tier. Modules do not enforce it yet.
 
 | ID | RAM | Adds |
 | --- | --- | --- |
-| `lite` | 8 GB | containers, Ansible, CI, Terraform + Floci (Docker-backed), single-node k3d |
-| `standard` | 16 GB | multi-node k3d, GitOps, observability, MLOps, Kata, 1-3B LLMs |
+| `lite` | 8 GB | containers, Ansible, CI, Terraform + Floci (Docker-backed), single-node kind |
+| `standard` | 16 GB | multi-node kind, GitOps, observability, MLOps, Kata, 1-3B LLMs |
 | `full` | 32 GB | whole core, libvirt VMs, KubeVirt, `lab-compute` (needs KVM), 7B LLMs, Incident Simulator |
 | `pro` | 64 GB | VMs as k8s nodes, multi-cluster, Kubeflow |
 | `max` | 128 GB+ | everything in parallel, classroom mode, GPU |
