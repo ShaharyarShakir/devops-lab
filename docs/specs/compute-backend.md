@@ -12,16 +12,42 @@ Our own Go service that runs real Firecracker microVMs behind AWS-style APIs.
 
 ## Routing and gating
 
-- Floci or AWS Emulator receive ECS and Lambda calls and route them to `lab-compute`.
+Floci cannot delegate ECS or Lambda calls to an external backend.
+
 - Needs KVM and the `full` tier or higher ([tiers.md](tiers.md)). Otherwise fall back to Docker or Podman.
-- `TODO(verify)`: whether Floci and AWS Emulator can delegate to an external backend at all, and how.
-- `TODO(verify)`: whether Floci's "Lambda MicroVMs" (listed since 1.7.0) is real or a stub.
+
+Proposed routing, per goal. `TODO(decision)`: accept it.
+
+| Goal | Route |
+| --- | --- |
+| Lambda MicroVMs | `lab-compute` serves the API itself; the client's endpoint for this one service points at it. No Floci change. |
+| Fargate `RunTask` | A proxy in front of Floci's ECS API, or a new executor contributed to Floci. |
+| Classic Lambda | Optional. Floci's `kubernetes` executor with Kata, or an upstream change. |
+
+For the first row, use `--endpoint-url` or `AWS_ENDPOINT_URL_LAMBDA_MICROVMS`. The variable name follows the SDK ID `Lambda Microvms`; the signing name is `lambda`; paths start with `/2025-09-09`. `TODO(verify)`: the variable with the AWS CLI (2.35.10 or newer; the flake's 2.34.24 predates the service).
+
+## Delegation findings
+
+Read from source on 2026-12-15, not run.
+
+[Floci 2.6.0](https://github.com/floci-io/floci/tree/2.6.0):
+
+- Lambda has a fixed set of executors, `docker`, `kubernetes` and `process` (`FLOCI_SERVICES_LAMBDA_EXECUTOR`); any other value stops startup. There is no plugin or remote executor.
+- The `kubernetes` executor sets no `runtimeClassName`. An admission policy that adds Kata's is untested. `TODO(verify)`.
+- ECS runs tasks through the Docker API, or as stubs with `mock`. There is no other executor.
+- Lambda MicroVMs is state only: `RunMicrovm` records `RUNNING` and starts nothing.
+- The Docker host can be changed. Implementing the Docker API in `lab-compute` would catch every Floci container, not just Fargate tasks. Not proposed.
+
+[AWS Emulator](https://github.com/aws/aws-emulator):
+
+- Its Lambda MicroVMs service covers run, suspend, resume and auth tokens, but runs guests in an in-process interpreter, not in a VM. It is a useful API reference.
+- `TODO(verify)`: whether its ECS or Lambda can use an external backend.
 
 ## API surface
 
 | Operation | Notes |
 | --- | --- |
-| `create-microvm-image` | `TODO(verify)` real AWS request and response shapes |
+| `create-microvm-image` | `TODO(verify)` shapes against the AWS CLI reference |
 | `run-microvm` | `TODO(verify)` |
 | suspend / resume | `TODO(verify)` operation names |
 | `RunTask` (Fargate) | `TODO(decision)` supported fields |

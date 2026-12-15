@@ -37,10 +37,11 @@ A Podman Ansible lab: Ubuntu SSH hosts `atlas`, `beacon`, `ledger`, `vaultbox` o
   - Lambda MicroVMs (AWS service announced June 2026): `create-microvm-image` builds a rootfs from Dockerfile + code zip, boots and snapshots it; `run-microvm` restores the snapshot; idle suspend/resume.
   - Fargate: `RunTask` runs the task's OCI image in a microVM (Firecracker or Kata) with awsvpc-style networking.
   - Optionally classic Lambda functions.
-- ECS and Lambda calls route to `lab-compute` when KVM is available on the 32 GB tier and up; otherwise Docker.
+- Floci cannot delegate to an external backend; see [specs/compute-backend.md](specs/compute-backend.md) for the proposed routing. `lab-compute` needs KVM and the 32 GB tier; otherwise Docker.
 - Cloud Hypervisor is the fallback VMM if Firecracker snapshots are painful.
 - Flintlock is dropped: we drive Firecracker directly.
-- `TODO(verify)`: whether Floci's "Lambda MicroVMs" (listed since 1.7.0) is real or a stub; Firecracker and Kata release cadence.
+- Floci's "Lambda MicroVMs" keeps state only and starts no workload.
+- `TODO(verify)`: Firecracker and Kata release cadence.
 
 ## Core concepts
 

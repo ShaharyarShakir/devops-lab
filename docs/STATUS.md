@@ -1,6 +1,6 @@
 # Status
 
-Read at session start; update at the end. Last updated: 2026-12-12.
+Read at session start; update at the end. Last updated: 2026-12-15.
 
 ## Done
 
@@ -42,11 +42,11 @@ Read at session start; update at the end. Last updated: 2026-12-12.
 
 ## In progress
 
-- Nothing.
+- Floci delegation check: it cannot delegate. PR open.
 
 ## Next
 
-1. Verify whether Floci can delegate ECS and Lambda calls to `lab-compute`, then the Lambda MicroVMs API. See [specs/compute-backend.md](specs/compute-backend.md).
+1. Accept the proposed routing, then build the Lambda MicroVMs API. See [specs/compute-backend.md](specs/compute-backend.md).
 2. Decide: Gitea or Forgejo (#43), k3d or kind (#46), Vagrant and Packer replacements (#45). Then the CI/CD and Kubernetes modules.
 
 ## Known problems
@@ -57,7 +57,7 @@ Read at session start; update at the end. Last updated: 2026-12-12.
 ## Open questions
 
 - Project name and license (leaning Apache 2.0).
-- Can Floci or AWS Emulator delegate ECS and Lambda calls to `lab-compute`? The compute design depends on it.
+- How should Fargate calls reach `lab-compute`? See [specs/compute-backend.md](specs/compute-backend.md).
 - Gitea or Forgejo (see #43). Terraform or OpenTofu as default (see #44). Vagrant and Packer or alternatives.
 - Protect `main` on GitHub?
 - Other `TODO(decision)` and `TODO(verify)` items: `grep -rn "TODO(" docs`.
