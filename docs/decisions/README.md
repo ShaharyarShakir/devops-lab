@@ -16,3 +16,4 @@ One short record per decision. Add a new one rather than rewriting an old one.
 - [12. Forgejo for CI/CD](0012-forgejo.md)
 - [13. kind for Kubernetes](0013-kind.md)
 - [14. Lima and cloud-init for VMs](0014-lima-and-cloud-init.md)
+- [15. Route Lambda MicroVMs to lab-compute, reach guests over vsock](0015-microvm-routing-and-vsock.md)
