@@ -24,7 +24,7 @@
         in
         {
         compute = pkgs.mkShell {
-          packages = [ pkgs.go pkgs.firecracker pkgs.e2fsprogs ];
+          packages = [ pkgs.go pkgs.firecracker pkgs.e2fsprogs pkgs.jq pkgs.zip ];
           LAB_VMLINUX = kernel;
         };
         default = pkgs.mkShell {
