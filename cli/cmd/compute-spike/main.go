@@ -51,12 +51,20 @@ func run(ctx context.Context, module, state string) error {
 	path := func(name string) string { return filepath.Join(dir, name) }
 
 	fmt.Println("building the root filesystem")
-	if err := microvm.BuildRootfs(ctx, module, path("rootfs.ext4"), 64); err != nil {
+	if err := microvm.BuildRootfs(ctx, microvm.Rootfs{
+		Context: module, Image: path("rootfs.ext4"), SizeMiB: 64, Tag: "localhost/lab-compute-spike",
+	}); err != nil {
 		return err
 	}
 
+	for _, log := range []string{"boot.log", "restore.log"} {
+		if err := os.Remove(path(log)); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return fmt.Errorf("remove the old log: %w; check the -state directory", err)
+		}
+	}
+
 	began := time.Now()
-	vm, err := microvm.Boot(ctx, microvm.Config{Kernel: kernel, Rootfs: path("rootfs.ext4"), VCPUs: 1, MemoryMiB: 128}, path("boot.log"))
+	vm, err := microvm.Boot(ctx, microvm.Config{Kernel: kernel, Rootfs: path("rootfs.ext4"), VCPUs: 1, MemoryMiB: 128, Dir: dir}, path("boot.log"))
 	if err != nil {
 		return err
 	}
@@ -82,7 +90,7 @@ func run(ctx context.Context, module, state string) error {
 	vm.Stop()
 
 	began = time.Now()
-	restored, err := microvm.Restore(ctx, path("vm.state"), path("vm.mem"), path("restore.log"))
+	restored, err := microvm.Restore(ctx, dir, path("vm.state"), path("vm.mem"), path("restore.log"))
 	if err != nil {
 		return err
 	}
