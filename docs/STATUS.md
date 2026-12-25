@@ -39,6 +39,7 @@ Read at session start; update at the end. Last updated: 2026-12-15.
 - Hosts test checks exit codes; `down` keeps a network another checkout uses; Semaphore verified after the move.
 - v0.1 complete.
 - `lab-compute` spike: Firecracker boot, snapshot and restore in `modules/compute/`, CI gate.
+- Verified Floci's delegation options for `lab-compute` (docs only, not run).
 
 ## In progress
 
