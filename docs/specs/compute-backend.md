@@ -1,6 +1,6 @@
 # lab-compute (microVM backend)
 
-Status: the first spike works ([modules/compute](../../modules/compute/README.md)). The service is not started; most of it is undecided.
+Status: the Lambda MicroVMs API works for the main operations ([modules/compute](../../modules/compute/README.md)). Fargate is not started.
 
 Our own Go service that runs real Firecracker microVMs behind AWS-style APIs.
 
@@ -16,7 +16,7 @@ Floci cannot delegate ECS or Lambda calls to an external backend.
 
 - Needs KVM and the `full` tier or higher ([tiers.md](tiers.md)). Otherwise fall back to Docker or Podman.
 
-Proposed routing, per goal. `TODO(decision)`: accept it.
+Routing, per goal. The first row is [accepted](../decisions/0015-microvm-routing-and-vsock.md); `TODO(decision)`: the others.
 
 | Goal | Route |
 | --- | --- |
@@ -24,7 +24,7 @@ Proposed routing, per goal. `TODO(decision)`: accept it.
 | Fargate `RunTask` | A proxy in front of Floci's ECS API, or a new executor contributed to Floci. |
 | Classic Lambda | Optional. Floci's `kubernetes` executor with Kata, or an upstream change. |
 
-For the first row, use `--endpoint-url` or `AWS_ENDPOINT_URL_LAMBDA_MICROVMS`. The variable name follows the SDK ID `Lambda Microvms`; the signing name is `lambda`; paths start with `/2025-09-09`. `TODO(verify)`: the variable with the AWS CLI (2.35.10 or newer; the flake's 2.34.24 predates the service).
+For the first row, use `--endpoint-url` or `AWS_ENDPOINT_URL_LAMBDA_MICROVMS`. The variable name follows the SDK ID `Lambda Microvms`; the signing name is `lambda`; paths start with `/2025-09-09`. It works with boto3 1.45.8. `TODO(verify)`: the AWS CLI (2.35.10 or newer; the flake's 2.34.24 predates the service).
 
 ## Delegation findings
 
@@ -45,28 +45,32 @@ Read from source on 2026-12-15, not run.
 
 ## API surface
 
-| Operation | Notes |
+Shapes come from the AWS service model (`lambda-microvms`, 2025-09-09, in botocore); behaviour from the developer guide.
+
+| Operation | State |
 | --- | --- |
-| `create-microvm-image` | `TODO(verify)` shapes against the AWS CLI reference |
-| `run-microvm` | `TODO(verify)` |
-| suspend / resume | `TODO(verify)` operation names |
+| `CreateMicrovmImage`, `GetMicrovmImage`, `ListMicrovmImages`, `DeleteMicrovmImage`, `GetMicrovmImageVersion` | works; one version per image |
+| `RunMicrovm`, `GetMicrovm`, `ListMicrovms`, `SuspendMicrovm`, `ResumeMicrovm`, `TerminateMicrovm` | works, with idle policy and lifecycle hooks |
+| `CreateMicrovmAuthToken`, `ListManagedMicrovmImages` | works |
+| `UpdateMicrovmImage`, `UpdateMicrovmImageVersion`, `DeleteMicrovmImageVersion`, version and build lists, tags, `CreateMicrovmShellAuthToken` | not yet: 501 |
 | `RunTask` (Fargate) | `TODO(decision)` supported fields |
 
-`TODO(decision)`: transport, authentication, state store.
+## Design
 
-## Lifecycle (proposal)
+- **Build:** download the zip from S3, `podman build`, export to ext4 with `lab-guest` as first process, boot, wait for the `ready` hook, snapshot.
+- **Run:** copy the disk (a reflink where possible), map the image's memory file, set the guest clock, call the `run` hook.
+- **Paths:** the disk and the vsock socket are relative in the snapshot, and each Firecracker runs in its microVM's directory. So one snapshot serves many microVMs.
+- **Suspend:** a new full snapshot in the microVM's directory; Firecracker exits.
+- **Network:** proxy, vsock, `lab-guest`, then the application's port. Tokens are JWE.
+- **State:** `images.json`. MicroVMs do not survive a restart of `lab-compute`.
 
-```text
-build rootfs -> boot -> snapshot -> restore -> running <-> suspended -> terminated
-```
-
-`TODO(decision)`: idle timeout, snapshot storage and size limits, garbage collection, failure states.
+`TODO(decision)`: disk limits and garbage collection. A suspended microVM costs its memory size in disk.
 
 ## Open decisions
 
 - `TODO(decision)`: VMM. Firecracker first; Cloud Hypervisor if snapshots are painful.
 - `TODO(decision)`: Firecracker or Kata for Fargate.
-- `TODO(decision)`: networking (tap devices, CNI) and what needs root on the host.
+- `TODO(decision)`: outbound network without root (a user-mode stack over vsock, or pasta).
 - `TODO(decision)`: guest kernel source and updates.
 - `TODO(decision)`: image build tool.
 - `TODO(verify)`: Firecracker and Kata release cadence.
@@ -74,7 +78,7 @@ build rootfs -> boot -> snapshot -> restore -> running <-> suspended -> terminat
 
 ## First spike
 
-Done: one Firecracker microVM from a Dockerfile image, snapshot, then restore. Next the Lambda MicroVMs API, then Fargate `RunTask`.
+Done: one Firecracker microVM from a Dockerfile image, snapshot, then restore. Then the Lambda MicroVMs API. Next Fargate `RunTask`.
 
 Findings (Firecracker 1.15.1, guest kernel 6.1.155, x86_64, 1 vCPU, 128 MiB):
 

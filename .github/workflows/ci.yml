@@ -66,7 +66,7 @@ jobs:
       - run: nix develop -c ./lab down aws
 
   compute:
-    name: Compute spike gate
+    name: Compute gate
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -75,3 +75,5 @@ jobs:
       - name: Allow the runner to use KVM
         run: sudo chmod 666 /dev/kvm
       - run: nix develop .#compute -c sh -c 'go build -C cli -o bin/compute-spike ./cmd/compute-spike && cli/bin/compute-spike'
+      - run: nix develop -c ./lab up aws
+      - run: nix develop .#compute -c modules/compute/test.sh

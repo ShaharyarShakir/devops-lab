@@ -1,6 +1,6 @@
 # Status
 
-Read at session start; update at the end. Last updated: 2026-12-15.
+Read at session start; update at the end. Last updated: 2026-12-25.
 
 ## Done
 
@@ -39,14 +39,15 @@ Read at session start; update at the end. Last updated: 2026-12-15.
 - Hosts test checks exit codes; `down` keeps a network another checkout uses; Semaphore verified after the move.
 - v0.1 complete.
 - `lab-compute` spike: Firecracker boot, snapshot and restore in `modules/compute/`, CI gate.
+- Floci cannot delegate to `lab-compute`; routing for Lambda MicroVMs accepted (decision 15).
 
 ## In progress
 
-- Floci delegation check: it cannot delegate. PR open.
+- Lambda MicroVMs API in `lab-compute`. PR open.
 
 ## Next
 
-1. Accept the proposed routing, then build the Lambda MicroVMs API. See [specs/compute-backend.md](specs/compute-backend.md).
+1. Lambda MicroVMs: `./lab up compute`, image updates, outbound network. See [specs/compute-backend.md](specs/compute-backend.md).
 2. Build the CI/CD (Forgejo) and Kubernetes (kind) modules. See [decisions](decisions/README.md).
 
 ## Known problems

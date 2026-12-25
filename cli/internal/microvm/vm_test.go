@@ -49,3 +49,15 @@ func TestSnapshotCalls(t *testing.T) {
 		t.Errorf("calls = %q, want %q", got, want)
 	}
 }
+
+func TestGuestConfig(t *testing.T) {
+	got, err := guestConfig([]byte(`{"Entrypoint":["node"],"Cmd":["app.js"],"Env":["A=image","B=image"],"WorkingDir":"/app","User":"node"}`),
+		map[string]string{"A": "request", "C": "request"})
+	want := `{"args":["node","app.js"],"env":["B=image","A=request","C=request"],"dir":"/app","user":"node"}`
+	if err != nil || string(got) != want {
+		t.Errorf("guestConfig = %s, %v; want %s", got, err, want)
+	}
+	if _, err := guestConfig([]byte(`{"Env":["A=1"]}`), nil); err == nil || !strings.Contains(err.Error(), "add CMD") {
+		t.Errorf("error = %v, want one that says to add CMD", err)
+	}
+}
