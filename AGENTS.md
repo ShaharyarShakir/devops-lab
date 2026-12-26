@@ -73,7 +73,7 @@ A working Podman Ansible lab: four Ubuntu SSH hosts and a Go CLI (Cobra; Bubble 
 | `modules/ansible/` | The Ansible lab |
 | `modules/aws/` | Local AWS API (Floci) |
 | `modules/containers/` | Registry for the containers lab |
-| `modules/compute/` | Lambda MicroVMs on Firecracker |
+| `modules/compute/` | Lambda MicroVMs API on Firecracker microVMs |
 | `modules/hosts/` | Reusable Ubuntu SSH host image |
 | `cli/` | Go CLI |
 | `exercises/`, `solutions/` | Learn-mode exercises and their solutions |

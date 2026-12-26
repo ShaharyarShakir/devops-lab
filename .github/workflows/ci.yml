@@ -77,3 +77,13 @@ jobs:
       - run: nix develop .#compute -c sh -c 'go build -C cli -o bin/compute-spike ./cmd/compute-spike && cli/bin/compute-spike'
       - run: nix develop -c ./lab up aws
       - run: nix develop .#compute -c modules/compute/test.sh
+      - name: Module lifecycle
+        env:
+          LAB_TIER: full # the runner has less RAM than this tier
+        run: |
+          nix develop -c ./lab doctor compute
+          nix develop -c ./lab up compute
+          nix develop -c ./lab up compute
+          nix develop -c ./lab status compute | tee /dev/stderr | grep 'compute: running'
+          nix develop -c ./lab down compute
+          nix develop -c ./lab status compute | tee /dev/stderr | grep 'compute: stopped'
