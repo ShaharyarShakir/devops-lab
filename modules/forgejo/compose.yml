@@ -1,0 +1,27 @@
+name: lab-forgejo
+services:
+  forgejo:
+    image: codeberg.org/forgejo/forgejo:17.0.3-rootless
+    environment:
+      # Skip the install page; settings below are the whole config.
+      FORGEJO__security__INSTALL_LOCK: "true"
+      FORGEJO__database__DB_TYPE: sqlite3
+      FORGEJO__server__DOMAIN: 127.0.0.1
+      FORGEJO__server__HTTP_PORT: "3000"
+      FORGEJO__server__ROOT_URL: http://127.0.0.1:3001/
+      # Learners have no email server; they use the admin user from the README.
+      FORGEJO__service__DISABLE_REGISTRATION: "true"
+      FORGEJO__actions__ENABLED: "true"
+      # No telemetry: no update checks, no mail, no external avatars.
+      FORGEJO__other__SHOW_FOOTER_VERSION: "false"
+      FORGEJO__picture__DISABLE_GRAVATAR: "true"
+      FORGEJO__picture__ENABLE_FEDERATED_AVATAR: "false"
+    ports:
+      - "127.0.0.1:3001:3000"
+    volumes:
+      - data:/var/lib/gitea
+      - config:/etc/gitea
+    restart: unless-stopped
+volumes:
+  data:
+  config:
