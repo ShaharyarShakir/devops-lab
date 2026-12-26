@@ -42,6 +42,7 @@ Read at session start; update at the end. Last updated: 2026-12-26.
 - Floci cannot delegate to `lab-compute`; routing for Lambda MicroVMs accepted (decision 15).
 - Lambda MicroVMs API in `lab-compute` (#54).
 - Project name (`devops-lab`) and license (Apache 2.0) decided.
+- OpenTofu is the default; Terraform is optional with `LAB_TF=terraform` (decision 17).
 
 ## In progress
 
@@ -60,6 +61,5 @@ Read at session start; update at the end. Last updated: 2026-12-26.
 ## Open questions
 
 - How should Fargate calls reach `lab-compute`? See [specs/compute-backend.md](specs/compute-backend.md).
-- Terraform or OpenTofu as default (see #44).
 - Protect `main` on GitHub?
 - Other `TODO(decision)` and `TODO(verify)` items: `grep -rn "TODO(" docs`.

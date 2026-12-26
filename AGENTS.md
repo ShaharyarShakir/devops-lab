@@ -26,6 +26,7 @@ A working Podman Ansible lab: four Ubuntu SSH hosts and a Go CLI (Cobra; Bubble 
 - No telemetry. Disable it in third-party tools.
 - Every YAML format carries `apiVersion`.
 - Prefer maintained, permissively licensed tools.
+- OpenTofu by default; Terraform is optional (`LAB_TF=terraform`).
 - The project is named `devops-lab` and licensed under [Apache 2.0](LICENSE).
 
 ## Hard rules
