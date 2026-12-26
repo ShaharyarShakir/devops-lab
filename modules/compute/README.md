@@ -45,10 +45,14 @@ Not every program resolves names under `localhost`; curl does.
 
 - Build an image from [example/](example/), run two microVMs from it and call both: each has its own counter.
 - Suspend one and call it again: the counter continues.
+- Change the example's greeting with `update-microvm-image`. New microVMs use version 2.0; the running ones keep 1.0. Then set 2.0 to `INACTIVE` and start another.
 - Run `./lab down compute`, then `./lab up compute`: the image is still there, the microVMs are gone.
+
+Each version keeps a snapshot as large as its memory, plus its disk. Delete those you no longer need with `delete-microvm-image-version`.
 
 ## Break and fix
 
+- Update an image with a broken Dockerfile, then run it. As on AWS, no version runs while the image is `UPDATE_FAILED`. Find the reason in the version and update again.
 - Call an endpoint without a token. Read the error and create one.
 - Run `./lab down aws`, then build an image. Read the state reason and fix it.
 - Run another service on port 4568, then `./lab up compute`. Read the error and fix it.
@@ -62,7 +66,8 @@ Not every program resolves names under `localhost`; curl does.
 - Without a `ready` hook, the snapshot is taken when port 8080 answers, or after 10 seconds.
 - Any credentials are accepted. Roles, KMS keys and logging are stored, not used. Application output is in `vms/<id>/console.log` under the state directory while the microVM exists.
 - The application is reached over plain HTTP/1.1 (also WebSockets), not TLS or HTTP/2.
-- Not served yet: updating images and their versions, listing versions and builds, tags, shell access, VPC connectors.
+- An update makes version 2.0, then 3.0; AWS does not document its numbers (`TODO(verify)`).
+- Not served yet: listing builds and managed image versions, tags, shell access, VPC connectors.
 
 ## Test
 

@@ -49,10 +49,11 @@ Shapes come from the AWS service model (`lambda-microvms`, 2025-09-09, in botoco
 
 | Operation | State |
 | --- | --- |
-| `CreateMicrovmImage`, `GetMicrovmImage`, `ListMicrovmImages`, `DeleteMicrovmImage`, `GetMicrovmImageVersion` | works; one version per image |
+| `CreateMicrovmImage`, `UpdateMicrovmImage`, `GetMicrovmImage`, `ListMicrovmImages`, `DeleteMicrovmImage` | works; each update builds a new version |
+| `GetMicrovmImageVersion`, `ListMicrovmImageVersions`, `UpdateMicrovmImageVersion`, `DeleteMicrovmImageVersion` | works; `TODO(verify)`: how AWS numbers versions |
 | `RunMicrovm`, `GetMicrovm`, `ListMicrovms`, `SuspendMicrovm`, `ResumeMicrovm`, `TerminateMicrovm` | works, with idle policy and lifecycle hooks |
 | `CreateMicrovmAuthToken`, `ListManagedMicrovmImages` | works |
-| `UpdateMicrovmImage`, `UpdateMicrovmImageVersion`, `DeleteMicrovmImageVersion`, version and build lists, tags, `CreateMicrovmShellAuthToken` | not yet: 501 |
+| `ListMicrovmImageBuilds`, `GetMicrovmImageBuild`, `ListManagedMicrovmImageVersions`, tags, `CreateMicrovmShellAuthToken` | not yet: 501 |
 | `RunTask` (Fargate) | `TODO(decision)` supported fields |
 
 ## Design

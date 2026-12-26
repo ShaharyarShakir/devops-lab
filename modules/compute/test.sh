@@ -40,10 +40,10 @@ wait_for() {
     out="$(call GET "$1")"
     state="$(jq -r .state <<<"$out")"
     [[ "$state" == "$2" ]] && return 0
-    case "$state" in CREATE_FAILED | TERMINATED) break ;; esac
+    case "$state" in CREATE_FAILED | UPDATE_FAILED | TERMINATED) break ;; esac
     sleep 0.5
   done
-  call GET "$1/versions/1.0" >&2 || true
+  call GET "$1/versions" >&2 || true
   fail "$1 is $out, want $2"
 }
 # visit ID: a request to the application through the endpoint.
@@ -75,13 +75,17 @@ for _ in $(seq 50); do
 done
 
 echo 'build an image'
-call POST microvm-images '{
-  "name": "test", "baseImageArn": "arn:aws:lambda:us-east-1:aws:microvm-image:al2023-1",
+# config GREETING: what create and update have in common.
+config() {
+  printf '%s' '
+  "baseImageArn": "arn:aws:lambda:us-east-1:aws:microvm-image:al2023-1",
   "buildRoleArn": "arn:aws:iam::000000000000:role/build", "codeArtifact": {"uri": "s3://'"$bucket"'/app.zip"},
-  "environmentVariables": {"GREETING": "hello"},
+  "environmentVariables": {"GREETING": "'"$1"'"},
   "hooks": {"port": 9000,
     "microvmHooks": {"run": "ENABLED", "suspend": "ENABLED", "resume": "ENABLED", "terminate": "ENABLED"},
-    "microvmImageHooks": {"ready": "ENABLED", "validate": "ENABLED"}}}' >/dev/null
+    "microvmImageHooks": {"ready": "ENABLED", "validate": "ENABLED"}}'
+}
+call POST microvm-images "{\"name\": \"test\", $(config hello)}" >/dev/null
 wait_for microvm-images/test CREATED
 
 echo 'run two microVMs'
@@ -120,6 +124,25 @@ done
 echo 'no token, no access'
 code="$(curl -s -o /dev/null -w '%{http_code}' --cacert "$work/state/endpoint.pem" "https://$two.lambda-microvm.localhost:14569/")"
 [[ "$code" == 403 ]] || fail "a request without a token got $code, want 403"
+
+echo 'update the image'
+call PUT microvm-images/test "{$(config updated)}" >/dev/null
+wait_for microvm-images/test UPDATED
+# greeting JSON: what a microVM started with these extra settings says.
+greeting() {
+  local id
+  id="$(call POST microvms '{"imageIdentifier": "test"'"$1"'}' | jq -r .microvmId)"
+  wait_for "microvms/$id" RUNNING
+  visit "$id" | jq -r .greeting
+  call DELETE "microvms/$id" >/dev/null
+}
+[[ "$(greeting '')" == updated ]] || fail 'a new microVM does not use the new version'
+[[ "$(greeting ', "imageVersion": "1.0"')" == hello ]] || fail 'version 1.0 changed'
+expect "$(visit "$two")" '.greeting == "hello"' 'the update changed a running microVM'
+call PATCH microvm-images/test/versions/2.0 '{"status": "INACTIVE"}' >/dev/null
+[[ "$(greeting '')" == hello ]] || fail 'an inactive version was used'
+call DELETE microvm-images/test/versions/2.0 >/dev/null
+[[ "$(ls "$work/state/images" | wc -l)" == 1 ]] || fail 'deleting a version left its files'
 
 echo 'terminate'
 call DELETE "microvms/$one" >/dev/null
