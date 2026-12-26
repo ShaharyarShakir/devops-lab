@@ -12,12 +12,12 @@ import (
 func TestConnect(t *testing.T) {
 	host, agent := net.Pipe()
 	app, appEnd := net.Pipe()
-	go Handler{Dial: func(port int) (net.Conn, error) {
+	go (&Handler{Dial: func(port int) (net.Conn, error) {
 		if port != 8080 {
 			return nil, errors.New("refused")
 		}
 		return app, nil
-	}}.Serve(agent)
+	}}).Serve(agent)
 	if err := Connect(host, 8080); err != nil {
 		t.Fatal(err)
 	}
@@ -29,7 +29,7 @@ func TestConnect(t *testing.T) {
 }
 
 func TestErrorsReachTheHost(t *testing.T) {
-	h := Handler{
+	h := &Handler{
 		Dial:     func(int) (net.Conn, error) { return nil, errors.New("refused") },
 		SetClock: func(time.Time) error { return errors.New("not permitted") },
 	}
@@ -49,9 +49,31 @@ func TestErrorsReachTheHost(t *testing.T) {
 func TestSetClock(t *testing.T) {
 	host, agent := net.Pipe()
 	var got time.Time
-	go Handler{SetClock: func(t time.Time) error { got = t; return nil }}.Serve(agent)
+	go (&Handler{SetClock: func(t time.Time) error { got = t; return nil }}).Serve(agent)
 	want := time.Unix(1800000000, 5)
 	if err := SetClock(host, want); err != nil || !got.Equal(want) {
 		t.Errorf("clock = %v, %v; want %v", got, err, want)
+	}
+}
+
+func TestSetClockWaitsForHeldConnections(t *testing.T) {
+	h := &Handler{SetClock: func(time.Time) error { return nil }}
+	held, agent := net.Pipe()
+	go h.Serve(agent)
+	if err := Hold(held); err != nil {
+		t.Fatal(err)
+	}
+	host, agent := net.Pipe()
+	go h.Serve(agent)
+	done := make(chan error, 1)
+	go func() { done <- SetClock(host, time.Now()) }()
+	select {
+	case err := <-done:
+		t.Fatalf("SetClock = %v while a connection is held; want it to wait", err)
+	case <-time.After(50 * time.Millisecond):
+	}
+	held.Close()
+	if err := <-done; err != nil {
+		t.Error(err)
 	}
 }

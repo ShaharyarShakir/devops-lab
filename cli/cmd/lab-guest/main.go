@@ -224,7 +224,7 @@ func listen() error {
 	if err := unix.Listen(fd, 128); err != nil {
 		return err
 	}
-	h := guest.Handler{
+	h := &guest.Handler{
 		Dial: func(port int) (net.Conn, error) {
 			c, err := net.DialTimeout("tcp", fmt.Sprintf("127.0.0.1:%d", port), 5*time.Second)
 			if err != nil {

@@ -51,7 +51,7 @@ visit() {
   local endpoint token out
   endpoint="$(call GET "microvms/$1" | jq -r .endpoint)"
   token="$(call POST "microvms/$1/auth-token" '{"expirationInMinutes":5,"allowedPorts":[{"port":8080}]}' | jq -r '.authToken["X-aws-proxy-auth"]')"
-  out="$(curl -sS --fail-with-body --cacert "$work/state/endpoint.pem" "https://$endpoint/" -H "X-aws-proxy-auth: $token")" ||
+  out="$(curl -sS --max-time 30 --fail-with-body --cacert "$work/state/endpoint.pem" "https://$endpoint/" -H "X-aws-proxy-auth: $token")" ||
     fail "$endpoint answered: $out"
   printf '%s\n' "$out"
 }

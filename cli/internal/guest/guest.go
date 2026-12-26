@@ -9,6 +9,7 @@ import (
 	"io"
 	"net"
 	"strings"
+	"sync/atomic"
 	"time"
 )
 
@@ -19,6 +20,9 @@ const (
 	InitPath   = "/.lab-guest/init"
 	ConfigPath = "/.lab-guest/config.json"
 )
+
+// holdTimeout is how long a restored guest may take to drop its connections.
+const holdTimeout = 5 * time.Second
 
 // Config is how lab-guest starts the application: the image's own settings.
 type Config struct {
@@ -45,6 +49,12 @@ func ReadLine(r io.Reader) (string, error) {
 	return "", fmt.Errorf("line longer than %d bytes", len(line))
 }
 
+// Refused is lab-guest's answer to a command it could not carry out. Any other
+// error means that the connection failed.
+type Refused string
+
+func (r Refused) Error() string { return "guest: " + string(r) }
+
 // request sends one command and expects OK.
 func request(c net.Conn, format string, args ...any) error {
 	if _, err := fmt.Fprintf(c, format+"\n", args...); err != nil {
@@ -55,7 +65,7 @@ func request(c net.Conn, format string, args ...any) error {
 		return err
 	}
 	if reply != "OK" {
-		return fmt.Errorf("guest: %s", strings.TrimPrefix(reply, "ERR "))
+		return Refused(strings.TrimPrefix(reply, "ERR "))
 	}
 	return nil
 }
@@ -63,26 +73,48 @@ func request(c net.Conn, format string, args ...any) error {
 // Connect turns a connection to lab-guest into one to a TCP port in the guest.
 func Connect(c net.Conn, port int) error { return request(c, "PORT %d", port) }
 
+// Hold marks c as a connection to keep open across a snapshot. A restored guest
+// drops the connections it had, a moment after it starts to run, and new ones
+// made before that are lost too, without a word to the host. The end of c tells
+// the guest that this is over.
+func Hold(c net.Conn) error { return request(c, "HOLD") }
+
 // SetClock sets the guest clock. A restored guest still has the time of its
-// snapshot.
+// snapshot. It answers once the held connections are gone, so after it succeeds
+// new connections are safe. It can itself be lost: set a deadline and try again.
 func SetClock(c net.Conn, now time.Time) error { return request(c, "CLOCK %d", now.UnixNano()) }
 
 // Handler serves the commands on one connection.
 type Handler struct {
 	Dial     func(port int) (net.Conn, error)
 	SetClock func(time.Time) error
+
+	held atomic.Int32 // connections from Hold that are still open
 }
 
 // Serve answers one connection and closes it.
-func (h Handler) Serve(c net.Conn) {
+func (h *Handler) Serve(c net.Conn) {
 	defer c.Close()
 	line, err := ReadLine(c)
 	if err != nil {
 		return
 	}
+	if line == "HOLD" {
+		h.held.Add(1)
+		defer h.held.Add(-1)
+		fmt.Fprintln(c, "OK")
+		_, _ = io.Copy(io.Discard, c)
+		return
+	}
 	var port int
 	var nanos int64
 	if _, err := fmt.Sscanf(line, "CLOCK %d", &nanos); err == nil {
+		for start := time.Now(); h.held.Load() > 0; time.Sleep(time.Millisecond) {
+			if time.Since(start) > holdTimeout {
+				fmt.Fprintln(c, "ERR the connections from before the snapshot are still open")
+				return
+			}
+		}
 		if err := h.SetClock(time.Unix(0, nanos)); err != nil {
 			fmt.Fprintf(c, "ERR set the clock: %v\n", err)
 			return
