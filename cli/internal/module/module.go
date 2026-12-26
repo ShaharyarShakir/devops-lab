@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -34,6 +35,13 @@ type Module struct {
 	Tier        string            `yaml:"tier"`
 	Health      []string          `yaml:"health"` // URLs that answer 2xx when ready
 	Versions    map[string]string `yaml:"versions"`
+	Requires    []string          `yaml:"requires"` // modules started first
+	KVM         bool              `yaml:"kvm"`      // needs /dev/kvm
+	// Service is a script in the module's folder that runs it on the host,
+	// instead of a compose file; see service.go.
+	Service string `yaml:"service"`
+	// Data is the folder under .lab with the service's data, for reset.
+	Data string `yaml:"data"`
 }
 
 // Load returns the module called name; found is false if it has no manifest.
@@ -57,6 +65,16 @@ func Load(repo, name string) (m Module, found bool, err error) {
 	}
 	if m.APIVersion != APIVersion || m.Name != name || m.Tier == "" {
 		return m, false, fmt.Errorf("invalid %s: it needs apiVersion %s, name %s and a tier", path, APIVersion, name)
+	}
+	if slices.Contains(m.Requires, name) {
+		return m, false, fmt.Errorf("invalid %s: the module requires itself; remove it from requires", path)
+	}
+	if m.Service != filepath.Base(m.Service) && m.Service != "" {
+		return m, false, fmt.Errorf("invalid %s: service must be a file in the module's folder", path)
+	}
+	// reset deletes it.
+	if m.Data != "" && (m.Service == "" || m.Data != filepath.Base(m.Data) || strings.HasPrefix(m.Data, ".")) {
+		return m, false, fmt.Errorf("invalid %s: data must name one folder under .lab, of a module with a service", path)
 	}
 	m.Dir = dir
 	return m, true, nil
@@ -109,7 +127,11 @@ func run(env compose.Env, args ...string) error {
 
 // Up starts the module and returns once it is healthy. env.Root is m.Dir.
 func (m Module) Up(env compose.Env, machine Machine) error {
-	if err := run(env, "up", "-d"); err != nil {
+	if m.Service != "" {
+		if err := m.startService(env, machine); err != nil {
+			return err
+		}
+	} else if err := run(env, "up", "-d"); err != nil {
 		return err
 	}
 	for _, url := range m.Health {
@@ -117,6 +139,11 @@ func (m Module) Up(env compose.Env, machine Machine) error {
 		for i := 0; i < attempts; i++ {
 			if err = machine.Healthy(url); err == nil {
 				break
+			}
+			if m.Service != "" {
+				if _, ok := m.running(); !ok {
+					return fmt.Errorf("%s stopped while starting; its log %s ends with:\n%s", m.Name, m.logFile(), m.logTail())
+				}
 			}
 			machine.Wait(pause)
 		}
@@ -128,12 +155,19 @@ func (m Module) Up(env compose.Env, machine Machine) error {
 	return nil
 }
 
-// Down removes the module's containers and keeps its data.
-func (m Module) Down(env compose.Env) error { return run(env, "down") }
+// Down stops the module and keeps its data.
+func (m Module) Down(env compose.Env) error {
+	if m.Service != "" {
+		return m.stopService(env)
+	}
+	return run(env, "down")
+}
 
-// Status shows the containers and the health of each service.
+// Status shows the containers, or the process, and the health of each service.
 func (m Module) Status(env compose.Env, machine Machine) error {
-	if err := run(env, "ps"); err != nil {
+	if m.Service != "" {
+		m.serviceStatus(env)
+	} else if err := run(env, "ps"); err != nil {
 		return err
 	}
 	for _, url := range m.Health {
@@ -146,12 +180,29 @@ func (m Module) Status(env compose.Env, machine Machine) error {
 	return nil
 }
 
-// Reset removes containers and data, after the user types yes.
+// Reset stops the module and removes its data, after the user types yes.
 func (m Module) Reset(env compose.Env) error {
-	fmt.Fprintf(env.Out, "This deletes the containers and data of %s. Type yes to continue: ", m.Name)
+	what := "containers and data"
+	if m.Service != "" {
+		what = "data"
+	}
+	fmt.Fprintf(env.Out, "This deletes the %s of %s. Type yes to continue: ", what, m.Name)
 	answer, _ := bufio.NewReader(env.In).ReadString('\n') // EOF means no
 	if strings.TrimSpace(answer) != "yes" {
 		return errors.New("nothing was deleted; run it again and type yes")
 	}
-	return run(env, "down", "-v")
+	if m.Service == "" {
+		return run(env, "down", "-v")
+	}
+	if err := m.stopService(env); err != nil {
+		return err
+	}
+	if m.Data == "" {
+		return nil
+	}
+	data := filepath.Join(m.repo(), ".lab", m.Data)
+	if err := os.RemoveAll(data); err != nil {
+		return fmt.Errorf("cannot delete %s: %w; check its permissions", data, err)
+	}
+	return nil
 }

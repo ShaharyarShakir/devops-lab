@@ -31,7 +31,7 @@ func newDoctor() *cobra.Command {
 		if err := doctor.Run(env.Out, host()); err != nil {
 			return err
 		}
-		if err := doctor.Meets(host(), m.Tier); err != nil {
+		if err := canRun(m); err != nil {
 			return err
 		}
 		fmt.Fprintf(env.Out, "%s: this machine can run it\n", m.Name)
