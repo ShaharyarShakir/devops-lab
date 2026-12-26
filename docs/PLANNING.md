@@ -90,7 +90,7 @@ Numbering is final. Maintenance status and license of every tool is `TODO(verify
 | 1 | Config management | Ansible, ansible-lint, Molecule, Semaphore UI |
 | 2 | Containers | Podman, Docker, Buildah, Compose, local registry, Dive |
 | 3 | CI/CD | Forgejo, Forgejo Runner, act, gitlab-ci-local, Jenkins (opt) |
-| 4 | IaC | Terraform, OpenTofu, tflint, Terragrunt (opt) |
+| 4 | IaC | OpenTofu (default), Terraform (opt), tflint, Terragrunt (opt) |
 | 5 | AWS emulation | Floci, AWS Emulator, `lab-compute`, AWS CLI |
 | 6 | VMs | KVM/QEMU, libvirt, Terraform libvirt provider, cloud-init, KubeVirt, Lima (no Vagrant or Packer: BUSL) |
 | 7 | MicroVMs | Firecracker, Kata. Path: containers, Kata, KubeVirt, Firecracker via `lab-compute` |
