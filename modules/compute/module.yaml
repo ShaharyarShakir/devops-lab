@@ -2,7 +2,7 @@
 apiVersion: lab/v1alpha1
 name: compute
 description: The AWS Lambda MicroVMs API with real Firecracker microVMs
-tier: full
+tier: standard
 kvm: true
 requires: [aws]
 service: service.sh

@@ -73,8 +73,8 @@ Every module (built-in, Ops Pack, user-made) provides `up`, `down`, `status`, `d
 | Tier | Adds |
 | --- | --- |
 | 8 GB lite | containers, Ansible, CI, Terraform + Floci (Docker-backed), single-node kind |
-| 16 GB standard | multi-node kind, GitOps, observability, MLOps, Kata, 1-3B LLMs |
-| 32 GB full | whole core, libvirt VMs, KubeVirt, `lab-compute` (needs KVM), 7B LLMs, Incident Simulator |
+| 16 GB standard | multi-node kind, GitOps, observability, MLOps, Kata, `lab-compute` (needs KVM), 1-3B LLMs |
+| 32 GB full | whole core, libvirt VMs, KubeVirt, 7B LLMs, Incident Simulator |
 | 64 GB pro | VMs as k8s nodes, multi-cluster, Kubeflow |
 | 128 GB+ | everything in parallel, classroom mode, GPU |
 
