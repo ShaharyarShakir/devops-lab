@@ -1,6 +1,6 @@
 # Status
 
-Read at session start; update at the end. Last updated: 2026-12-25.
+Read at session start; update at the end. Last updated: 2026-12-26.
 
 ## Done
 
@@ -40,10 +40,12 @@ Read at session start; update at the end. Last updated: 2026-12-25.
 - v0.1 complete.
 - `lab-compute` spike: Firecracker boot, snapshot and restore in `modules/compute/`, CI gate.
 - Floci cannot delegate to `lab-compute`; routing for Lambda MicroVMs accepted (decision 15).
+- Lambda MicroVMs API in `lab-compute` (#54).
+- Project name (`devops-lab`) and license (Apache 2.0) decided.
 
 ## In progress
 
-- Lambda MicroVMs API in `lab-compute`. PR open.
+- None.
 
 ## Next
 
@@ -57,7 +59,6 @@ Read at session start; update at the end. Last updated: 2026-12-25.
 
 ## Open questions
 
-- Project name and license (leaning Apache 2.0).
 - How should Fargate calls reach `lab-compute`? See [specs/compute-backend.md](specs/compute-backend.md).
 - Terraform or OpenTofu as default (see #44).
 - Protect `main` on GitHub?

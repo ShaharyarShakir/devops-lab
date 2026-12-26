@@ -29,4 +29,4 @@ See [modules/ansible/AGENTS.md](modules/ansible/AGENTS.md).
 
 ## License
 
-`TODO(decision)`: leaning Apache 2.0.
+[Apache 2.0](LICENSE).
