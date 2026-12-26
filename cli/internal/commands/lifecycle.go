@@ -3,11 +3,13 @@ package commands
 import (
 	"github.com/ShaharyarShakir/devops-lab/cli/internal/compose"
 	"github.com/ShaharyarShakir/devops-lab/cli/internal/lifecycle"
+	"github.com/ShaharyarShakir/devops-lab/cli/internal/module"
 	"github.com/spf13/cobra"
 )
 
 func newUp() *cobra.Command {
-	return forModule(lifecycleCommand("up", "Build and start managed hosts", lifecycle.Up), startModule)
+	cmd := lifecycleCommand("up", "Build and start managed hosts", lifecycle.Up)
+	return forModule(cmd, func(m module.Module, env compose.Env) error { return startModule(cmd, m, env) })
 }
 
 func newStudio() *cobra.Command {

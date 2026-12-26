@@ -51,10 +51,34 @@ func loadModule(cmd *cobra.Command, name string) (module.Module, compose.Env, er
 	return m, env, err
 }
 
-// startModule starts m if the machine's tier allows it.
-func startModule(m module.Module, env compose.Env) error {
+// startModule starts m, after the modules it requires, if the machine can run
+// it.
+func startModule(cmd *cobra.Command, m module.Module, env compose.Env) error {
+	if err := canRun(m); err != nil {
+		return err
+	}
+	for _, name := range m.Requires {
+		required, requiredEnv, err := loadModule(cmd, name)
+		if err != nil {
+			return fmt.Errorf("%s requires %s: %w", m.Name, name, err)
+		}
+		requiredEnv.Out, requiredEnv.Err = env.Out, env.Err
+		if err := startModule(cmd, required, requiredEnv); err != nil {
+			return fmt.Errorf("%s requires %s: %w", m.Name, name, err)
+		}
+	}
+	return m.Up(env, module.Real())
+}
+
+// canRun checks the machine against the manifest.
+func canRun(m module.Module) error {
 	if err := doctor.Meets(host(), m.Tier); err != nil {
 		return err
 	}
-	return m.Up(env, module.Real())
+	if m.KVM {
+		if err := host().KVM(); err != nil {
+			return fmt.Errorf("%s needs KVM: %w; turn on virtualisation in the firmware and give your user access to /dev/kvm", m.Name, err)
+		}
+	}
+	return nil
 }

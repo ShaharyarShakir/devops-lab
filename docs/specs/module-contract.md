@@ -33,7 +33,17 @@ versions:                # every third-party tool pinned
   semaphore: v2.19.12
 ```
 
-`TODO(decision)`: how a module declares its commands and health checks.
+A module runs a `compose.yml`, or one program on the host:
+
+```yaml
+requires: [aws]          # modules `up` starts first; `down` leaves them running
+kvm: true                # refuse to start without /dev/kvm
+service: service.sh      # `service.sh build` prepares, `service.sh run` serves until SIGTERM
+data: lambda-microvms    # folder under .lab that `reset` deletes
+health: [http://127.0.0.1:4568/health]
+```
+
+The process and log of a service are in `.lab/run/<name>.pid` and `.log`.
 
 ## Required commands
 

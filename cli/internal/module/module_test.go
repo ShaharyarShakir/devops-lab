@@ -41,10 +41,12 @@ func TestLoad(t *testing.T) {
 	}
 }
 
-// The committed manifest must load.
-func TestContainersManifest(t *testing.T) {
-	if _, found, err := Load(filepath.Join("..", "..", ".."), "containers"); err != nil || !found {
-		t.Fatalf("found %v, %v", found, err)
+// The committed manifests must load.
+func TestCommittedManifests(t *testing.T) {
+	for _, name := range []string{"aws", "compute", "containers"} {
+		if _, found, err := Load(filepath.Join("..", "..", ".."), name); err != nil || !found {
+			t.Errorf("%s: found %v, %v", name, found, err)
+		}
 	}
 }
 

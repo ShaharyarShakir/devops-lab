@@ -62,6 +62,7 @@ Shapes come from the AWS service model (`lambda-microvms`, 2025-09-09, in botoco
 - **Paths:** the disk and the vsock socket are relative in the snapshot, and each Firecracker runs in its microVM's directory. So one snapshot serves many microVMs.
 - **Suspend:** a new full snapshot in the microVM's directory; Firecracker exits.
 - **Network:** proxy, vsock, `lab-guest`, then the application's port. Tokens are JWE.
+- **Lifecycle:** `./lab up compute` runs it in the background; see the [module contract](module-contract.md).
 - **State:** `images.json`. MicroVMs do not survive a restart of `lab-compute`.
 
 `TODO(decision)`: disk limits and garbage collection. A suspended microVM costs its memory size in disk.

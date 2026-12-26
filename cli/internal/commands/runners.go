@@ -31,7 +31,7 @@ func (r runners) Up(name string) error {
 		if loadErr != nil {
 			return loadErr
 		}
-		err = startModule(m, quiet(env, &log))
+		err = startModule(r.cmd, m, quiet(env, &log))
 	}
 	if err != nil {
 		r.env.Out.Write(log.Bytes())

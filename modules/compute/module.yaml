@@ -1,0 +1,11 @@
+# TODO(decision): manifest name and fields; see docs/specs/module-contract.md.
+apiVersion: lab/v1alpha1
+name: compute
+description: The AWS Lambda MicroVMs API with real Firecracker microVMs
+tier: full
+kvm: true
+requires: [aws]
+service: service.sh
+data: lambda-microvms
+health:
+  - http://127.0.0.1:4568/health
