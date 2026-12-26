@@ -17,3 +17,4 @@ One short record per decision. Add a new one rather than rewriting an old one.
 - [13. kind for Kubernetes](0013-kind.md)
 - [14. Lima and cloud-init for VMs](0014-lima-and-cloud-init.md)
 - [15. Route Lambda MicroVMs to lab-compute, reach guests over vsock](0015-microvm-routing-and-vsock.md)
+- [16. Name and license](0016-name-and-license.md)

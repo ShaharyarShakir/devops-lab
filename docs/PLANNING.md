@@ -1,4 +1,4 @@
-# <PROJECT_NAME> plan
+# devops-lab plan
 
 The human source of truth. Agent rules are in [../AGENTS.md](../AGENTS.md).
 
@@ -130,5 +130,4 @@ Incident Simulator (`lab oncall`), offline mode (`lab prefetch`), cert tracks, o
 
 ## Open items
 
-- `TODO(decision)`: project name.
-- `TODO(decision)`: license (leaning Apache 2.0).
+See "Open questions" in [STATUS.md](STATUS.md).

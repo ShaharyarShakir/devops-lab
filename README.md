@@ -1,6 +1,6 @@
 # DevOps Lab
 
-Local-first, Linux-only lab for learning DevOps with real tools. Name and license are not decided yet.
+Local-first, Linux-only lab for learning DevOps with real tools.
 
 ## Modules
 
@@ -31,3 +31,7 @@ Fix broken Ansible on real hosts:
     ./lab watch
 
 It copies the current exercise to `workspace/`, then checks it every time you save. See also `./lab list`, `./lab hint` and `./lab reset <exercise>`.
+
+## License
+
+[Apache 2.0](LICENSE)

@@ -4,7 +4,7 @@ For any coding agent. Read this first; load other files only when the task needs
 
 ## What we are building
 
-`<PROJECT_NAME>`: a local-first, Linux-only DevOps lab. One repo plus a `lab` CLI that lets anyone learn the DevOps / Ops landscape on their own machine, with no cloud account and no cost.
+`devops-lab`: a local-first, Linux-only DevOps lab. One repo plus a `lab` CLI that lets anyone learn the DevOps / Ops landscape on their own machine, with no cloud account and no cost.
 
 - **Real tools, not mocks.** Where an emulator only fakes a service, we build a real backend.
 - **Learn mode** (Rustlings-style): broken config or live system plus an error; the learner fixes it; `lab watch` re-checks and advances.
@@ -26,7 +26,7 @@ A working Podman Ansible lab: four Ubuntu SSH hosts and a Go CLI (Cobra; Bubble 
 - No telemetry. Disable it in third-party tools.
 - Every YAML format carries `apiVersion`.
 - Prefer maintained, permissively licensed tools.
-- License and project name are undecided.
+- The project is named `devops-lab` and licensed under [Apache 2.0](LICENSE).
 
 ## Hard rules
 
