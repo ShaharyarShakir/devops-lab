@@ -1,0 +1,9 @@
+# TODO(decision): manifest name and fields; see docs/specs/module-contract.md.
+apiVersion: lab/v1alpha1
+name: forgejo
+description: A local Git forge (Forgejo) for the CI/CD lab
+tier: lite
+health:
+  - http://127.0.0.1:3001/api/healthz
+versions:
+  forgejo: 17.0.3
