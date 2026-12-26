@@ -78,8 +78,6 @@ jobs:
       - run: nix develop -c ./lab up aws
       - run: nix develop .#compute -c modules/compute/test.sh
       - name: Module lifecycle
-        env:
-          LAB_TIER: full # the runner has less RAM than this tier
         run: |
           nix develop -c ./lab doctor compute
           nix develop -c ./lab up compute

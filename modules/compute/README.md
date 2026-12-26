@@ -2,7 +2,7 @@
 
 `lab-compute` serves the [AWS Lambda MicroVMs](https://docs.aws.amazon.com/lambda/latest/dg/lambda-microvms-guide.html) API with real Firecracker microVMs: it builds your Dockerfile, snapshots the running application, and starts every microVM from that snapshot. Design: [compute-backend.md](../../docs/specs/compute-backend.md).
 
-Needs `/dev/kvm`, rootless Podman, Nix (for Firecracker and the guest kernel) and the `full` tier. No root. On a smaller machine, try it with `LAB_TIER=full`: microVMs together get at most 4 GiB.
+Needs `/dev/kvm`, rootless Podman, Nix (for Firecracker and the guest kernel) and the `standard` tier. No root. On a smaller machine, try it with `LAB_TIER=standard`: microVMs together get at most 4 GiB.
 
 ## Start
 

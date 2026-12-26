@@ -14,7 +14,7 @@ Our own Go service that runs real Firecracker microVMs behind AWS-style APIs.
 
 Floci cannot delegate ECS or Lambda calls to an external backend.
 
-- Needs KVM and the `full` tier or higher ([tiers.md](tiers.md)). Otherwise fall back to Docker or Podman.
+- Needs KVM and the `standard` tier or higher ([tiers.md](tiers.md)). Otherwise fall back to Docker or Podman.
 
 Routing, per goal. The first row is [accepted](../decisions/0015-microvm-routing-and-vsock.md); `TODO(decision)`: the others.
 
