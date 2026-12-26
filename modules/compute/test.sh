@@ -99,12 +99,23 @@ expect "$out" "(.time - $(date +%s)) | fabs < 5" 'guest clock'
 visit "$one" >/dev/null
 expect "$(visit "$two")" '.count == 1 and .payload == "two"' 'the microVMs share state'
 
-echo 'suspend, then resume by a request, twice'
-for n in 3 4; do
+# Several times: what a restore can break depends on the moment of the snapshot.
+echo 'suspend, then resume by a request, eight times'
+for n in $(seq 3 10); do
   call POST "microvms/$one/suspend" >/dev/null
   wait_for "microvms/$one" SUSPENDED
   expect "$(visit "$one")" ".count == $n and (.hooks | last) == \"resume\"" 'memory was lost'
 done
+
+echo 'the console still works'
+requests="$(visit "$one" | jq .count)"
+logged=0
+for _ in $(seq 50); do
+  logged="$(grep -c '"GET / ' "$work/state/vms/$one/console.log" || true)"
+  [[ "$logged" == "$requests" ]] && break
+  sleep 0.1
+done
+[[ "$logged" == "$requests" ]] || fail "the console log has $logged of $requests requests"
 
 echo 'no token, no access'
 code="$(curl -s -o /dev/null -w '%{http_code}' --cacert "$work/state/endpoint.pem" "https://$two.lambda-microvm.localhost:14569/")"
