@@ -224,7 +224,7 @@ func listen() error {
 	if err := unix.Listen(fd, 128); err != nil {
 		return err
 	}
-	h := guest.Handler{
+	h := &guest.Handler{
 		Dial: func(port int) (net.Conn, error) {
 			c, err := net.DialTimeout("tcp", fmt.Sprintf("127.0.0.1:%d", port), 5*time.Second)
 			if err != nil {
@@ -232,7 +232,11 @@ func listen() error {
 			}
 			return c, err
 		},
+		// The host sets the clock after each restore.
 		SetClock: func(t time.Time) error {
+			if err := restartConsole(); err != nil {
+				return fmt.Errorf("restart the console: %w", err)
+			}
 			ts := unix.NsecToTimespec(t.UnixNano())
 			return unix.ClockSettime(unix.CLOCK_REALTIME, &ts)
 		},
@@ -248,6 +252,17 @@ func listen() error {
 		}
 	}()
 	return nil
+}
+
+// restartConsole stops and starts output on the serial console. A restore loses
+// the interrupt that says the port can take more, and the kernel would wait for
+// it: output stops, and then the application, once the buffer is full.
+func restartConsole() error {
+	fd := int(os.Stdout.Fd())
+	if err := unix.IoctlSetInt(fd, unix.TCXONC, unix.TCOOFF); err != nil {
+		return err
+	}
+	return unix.IoctlSetInt(fd, unix.TCXONC, unix.TCOON)
 }
 
 // vsockConn is a net.Conn over a vsock socket, which package net lacks.

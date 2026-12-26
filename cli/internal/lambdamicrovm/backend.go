@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 	"syscall"
+	"time"
 
 	"github.com/ShaharyarShakir/devops-lab/cli/internal/guest"
 	"github.com/ShaharyarShakir/devops-lab/cli/internal/microvm"
@@ -75,6 +76,16 @@ func (m firecracker) Dial(ctx context.Context, port int) (net.Conn, error) {
 }
 
 func (m firecracker) Snapshot(ctx context.Context) error {
+	hold, err := m.VM.Dial(ctx, guest.Port)
+	if err != nil {
+		return err
+	}
+	defer hold.Close()
+	stop := context.AfterFunc(ctx, func() { hold.Close() })
+	defer stop()
+	if err := guest.Hold(hold); err != nil {
+		return fmt.Errorf("prepare the guest for a snapshot: %w; if an older lab-compute built the image, build it again", err)
+	}
 	// The machine may be running from the previous snapshot: replace the files,
 	// never write into them.
 	state, memory := filepath.Join(m.dir, stateFile), filepath.Join(m.dir, memoryFile)
@@ -139,16 +150,40 @@ func (f Firecracker) restore(ctx context.Context, from, dir string) (Machine, er
 	if err != nil {
 		return nil, err
 	}
-	c, err := vm.Dial(ctx, guest.Port)
-	if err == nil {
-		err = guest.SetClock(c, now())
-		c.Close()
-	}
-	if err != nil {
+	if err := setClock(ctx, func() (net.Conn, error) { return vm.Dial(ctx, guest.Port) }); err != nil {
 		vm.Stop()
 		return nil, fmt.Errorf("set the guest clock: %w", err)
 	}
 	return f.started(vm, dir)
+}
+
+const (
+	clockTries   = 20
+	clockTimeout = 2 * time.Second // for one try
+	clockPause   = 50 * time.Millisecond
+)
+
+// setClock sets the clock of a machine that was just restored, and waits until
+// connections to it are safe; see guest.Hold. The reset can take the connection
+// used here too, so it tries again.
+func setClock(ctx context.Context, dial func() (net.Conn, error)) error {
+	for try := 1; ; try++ {
+		c, err := dial()
+		if err == nil {
+			_ = c.SetDeadline(time.Now().Add(clockTimeout))
+			err = guest.SetClock(c, now())
+			c.Close()
+		}
+		var refused guest.Refused
+		if err == nil || errors.As(err, &refused) || try == clockTries {
+			return err
+		}
+		select {
+		case <-ctx.Done():
+			return errors.Join(ctx.Err(), err)
+		case <-time.After(clockPause):
+		}
+	}
 }
 
 // killStale stops machines that a lab-compute that crashed left in dir.

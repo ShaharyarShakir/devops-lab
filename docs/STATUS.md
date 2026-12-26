@@ -40,7 +40,7 @@ Read at session start; update at the end. Last updated: 2026-12-26.
 - v0.1 complete.
 - `lab-compute` spike: Firecracker boot, snapshot and restore in `modules/compute/`, CI gate.
 - Floci cannot delegate to `lab-compute`; routing for Lambda MicroVMs accepted (decision 15).
-- Lambda MicroVMs API in `lab-compute` (#54).
+- Lambda MicroVMs API in `lab-compute` (#54); a resume survives the vsock reset and keeps the console.
 - Project name (`devops-lab`) and license (Apache 2.0) decided.
 - OpenTofu is the default; Terraform is optional with `LAB_TF=terraform` (decision 17).
 
