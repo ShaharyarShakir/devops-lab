@@ -72,6 +72,13 @@ func (s *Service) API() http.Handler {
 		}
 		return i.summary(), nil
 	})
+	route("PUT microvm-images/{image}", http.StatusOK, func(r *http.Request) (any, error) {
+		var in updateRequest
+		if err := decode(r, &in); err != nil {
+			return nil, err
+		}
+		return s.updateImage(r.PathValue("image"), in)
+	})
 	route("DELETE microvm-images/{image}", http.StatusOK, func(r *http.Request) (any, error) {
 		arn, err := s.deleteImage(r.PathValue("image"))
 		return map[string]string{"imageIdentifier": arn, "state": deleting}, err
@@ -83,14 +90,38 @@ func (s *Service) API() http.Handler {
 		if err != nil {
 			return nil, err
 		}
-		if v := r.PathValue("version"); v != i.Version {
-			return nil, notFound("version %s of MicroVM image %s does not exist", v, i.Name)
+		v, err := i.version(r.PathValue("version"))
+		if err != nil {
+			return nil, err
 		}
-		status := "INACTIVE"
-		if i.VersionState == successful {
-			status = "ACTIVE"
+		return i.versionDetail(v), nil
+	})
+	route("GET microvm-images/{image}/versions", http.StatusOK, func(r *http.Request) (any, error) {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		i, err := s.findImage(r.PathValue("image"))
+		if err != nil {
+			return nil, err
 		}
-		return versionDetail{i.Spec, i.Arn, i.Version, i.VersionState, status, i.StateReason, i.CreatedAt, i.UpdatedAt, i.Tags}, nil
+		items := []versionDetail{}
+		for _, v := range slices.Backward(i.Versions) {
+			items = append(items, i.versionDetail(v))
+		}
+		return page(r, items)
+	})
+	route("PATCH microvm-images/{image}/versions/{version}", http.StatusOK, func(r *http.Request) (any, error) {
+		var in struct {
+			Status string `json:"status"`
+		}
+		if err := decode(r, &in); err != nil {
+			return nil, err
+		}
+		return s.setStatus(r.PathValue("image"), r.PathValue("version"), in.Status)
+	})
+	route("DELETE microvm-images/{image}/versions/{version}", http.StatusOK, func(r *http.Request) (any, error) {
+		name := r.PathValue("version")
+		arn, err := s.deleteVersion(r.PathValue("image"), name)
+		return map[string]string{"imageIdentifier": arn, "imageVersion": name, "state": deleted}, err
 	})
 	route("GET managed-microvm-images", http.StatusOK, func(r *http.Request) (any, error) {
 		return page(r, []map[string]any{{"imageArn": "arn:aws:lambda:" + s.Region + managedImage, "createdAt": 0}})

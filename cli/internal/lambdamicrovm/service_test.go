@@ -390,7 +390,7 @@ func TestValidation(t *testing.T) {
 	if w.Code != 403 {
 		t.Errorf("an unsigned request = %d, want 403", w.Code)
 	}
-	if status, _ := f.do("PUT", "microvm-images/app", "{}"); status != 501 {
+	if status, _ := f.do("GET", "microvm-images/app/versions/1.0/builds", ""); status != 501 {
 		t.Errorf("an operation that is not served = %d, want 501", status)
 	}
 }
@@ -399,7 +399,8 @@ func TestImagesSurviveARestart(t *testing.T) {
 	f := setup(t)
 	f.image("")
 	f.s.mu.Lock()
-	f.s.images["half"] = &image{Name: "half", State: creating}
+	f.s.images["half"] = &image{Name: "half", State: creating, Versions: []*version{{Version: "1.0", State: inProgress, Dir: "half"}}}
+	f.s.images["again"] = &image{Name: "again", State: updating, Versions: []*version{{Version: "1.0", State: successful, Status: active, Dir: "again"}, {Version: "2.0", State: inProgress, Dir: "again2"}}}
 	err := f.s.save()
 	f.s.mu.Unlock()
 	if err != nil {
@@ -413,6 +414,9 @@ func TestImagesSurviveARestart(t *testing.T) {
 	defer again.Close()
 	if a, h := again.images["app"].State, again.images["half"].State; a != created || h != createFailed {
 		t.Errorf("states = %s, %s; want CREATED, CREATE_FAILED", a, h)
+	}
+	if i := again.images["again"]; i.State != updateFailed || i.Versions[0].State != successful || i.Versions[1].State != failed {
+		t.Errorf("an interrupted update = %s, %s, %s; want only the new version failed", i.State, i.Versions[0].State, i.Versions[1].State)
 	}
 }
 

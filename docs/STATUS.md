@@ -44,6 +44,7 @@ Read at session start; update at the end. Last updated: 2026-12-26.
 - Project name (`devops-lab`) and license (Apache 2.0) decided.
 - OpenTofu is the default; Terraform is optional with `LAB_TF=terraform` (decision 17).
 - `compute` module: `up|down|status|reset|doctor compute`; modules can run a host service and require others.
+- Image updates and versions in the Lambda MicroVMs API.
 
 ## In progress
 
@@ -51,7 +52,7 @@ Read at session start; update at the end. Last updated: 2026-12-26.
 
 ## Next
 
-1. Lambda MicroVMs: image updates, outbound network. See [specs/compute-backend.md](specs/compute-backend.md).
+1. Lambda MicroVMs: outbound network. See [specs/compute-backend.md](specs/compute-backend.md).
 2. Build the CI/CD (Forgejo) and Kubernetes (kind) modules. See [decisions](decisions/README.md).
 
 ## Known problems

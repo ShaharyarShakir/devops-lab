@@ -36,7 +36,6 @@ type Config struct {
 
 const (
 	account      = "000000000000" // Floci's
-	version      = "1.0"          // UpdateMicrovmImage is not served yet
 	buildTimeout = 20 * time.Minute
 	startTimeout = 2 * time.Minute
 	stopTimeout  = 30 * time.Second
@@ -66,6 +65,7 @@ type Service struct {
 type instance struct {
 	view        microvmView
 	image       *image
+	version     *version
 	policy      *idlePolicy
 	clientToken string
 	noIngress   bool
@@ -103,19 +103,27 @@ func New(c Config) (*Service, error) {
 	if errors.Is(err, os.ErrNotExist) {
 		return s, nil
 	}
+	stored := map[string]*storedImage{}
 	if err == nil {
-		err = json.Unmarshal(data, &s.images)
+		err = json.Unmarshal(data, &stored)
 	}
 	if err != nil {
 		return nil, fmt.Errorf("read %s: %w; delete the file to start without images", s.path("images.json"), err)
 	}
-	for _, i := range s.images {
+	for name, o := range stored {
+		i := o.current()
+		s.images[name] = i
 		switch i.State {
 		case creating:
-			i.State, i.VersionState, i.StateReason = createFailed, failed, "lab-compute stopped during the build; delete the image and create it again"
-		case deleting:
-			delete(s.images, i.Name)
-			_ = os.RemoveAll(s.path("images", i.Dir))
+			i.State = createFailed
+		case updating:
+			i.State = updateFailed
+		}
+		for _, v := range i.Versions {
+			if v.State == inProgress {
+				v.State, v.StateReason = failed, "lab-compute stopped during the build; update the image to build it again"
+				_ = os.RemoveAll(s.path("images", v.Dir))
+			}
 		}
 	}
 	return s, s.save()
@@ -205,39 +213,84 @@ func (s *Service) createImage(r createRequest) (imageDetail, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if i, ok := s.images[r.Name]; ok {
-		if r.ClientToken != "" && r.ClientToken == i.ClientToken {
-			return imageDetail{i.summary(), i.Spec, i.Version}, nil
+		if v := i.requested(r.ClientToken); v != nil {
+			return i.detail(v), nil
 		}
-		return imageDetail{}, conflict("MicroVM image %s already exists; delete it or choose another name", r.Name)
+		return imageDetail{}, conflict("MicroVM image %s already exists; update it or choose another name", r.Name)
 	}
-	t := stamp(now())
 	i := &image{
 		Name: r.Name, Arn: fmt.Sprintf("arn:aws:lambda:%s:%s:microvm-image:%s", s.Region, account, r.Name),
-		State: creating, Version: version, VersionState: inProgress, CreatedAt: t, UpdatedAt: t,
-		Tags: r.Tags, ClientToken: r.ClientToken, Dir: newID(), Spec: r.spec,
+		State: creating, CreatedAt: stamp(now()), Tags: r.Tags,
 	}
-	if err := s.spawn(func() { s.build(i) }); err != nil {
+	v := i.add(r.spec, r.ClientToken)
+	if err := s.spawn(func() { s.build(i, v) }); err != nil {
 		return imageDetail{}, err
 	}
 	s.images[i.Name] = i
-	return imageDetail{i.summary(), i.Spec, i.Version}, s.save()
+	return i.detail(v), s.save()
 }
 
-// build makes the snapshot of an image. Only build writes to i until it ends.
-func (s *Service) build(i *image) {
-	s.builds.Lock()
-	defer s.builds.Unlock()
-	dir := s.path("images", i.Dir)
-	err := s.buildIn(dir, i)
+// requested returns the version that a request with this token made, so that a
+// retry does not build again.
+func (i *image) requested(clientToken string) *version {
+	return i.latest(func(v *version) bool { return clientToken != "" && v.ClientToken == clientToken })
+}
+
+type updateRequest struct {
+	spec
+	ClientToken string `json:"clientToken"`
+}
+
+// updateImage builds a new version. The configuration replaces the old one:
+// what the request leaves out gets its default.
+func (s *Service) updateImage(id string, r updateRequest) (imageDetail, error) {
+	if err := r.spec.check(s.Arch, s.DefaultMemory); err != nil {
+		return imageDetail{}, err
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	i.UpdatedAt = stamp(now())
+	i, err := s.findImage(id)
 	if err != nil {
-		log.Printf("image %s: %v", i.Name, err)
+		return imageDetail{}, err
+	}
+	if v := i.requested(r.ClientToken); v != nil {
+		return i.detail(v), nil
+	}
+	if i.building() {
+		return imageDetail{}, conflict("MicroVM image %s is being built; wait for the build to end", i.Name)
+	}
+	before := *i
+	v := i.add(r.spec, r.ClientToken)
+	i.State = updating
+	if err := s.spawn(func() { s.build(i, v) }); err != nil {
+		*i = before
+		return imageDetail{}, err
+	}
+	return i.detail(v), s.save()
+}
+
+func (i *image) building() bool { return i.State == creating || i.State == updating }
+
+// build makes the snapshot of a version. Only build writes to v until it ends.
+func (s *Service) build(i *image, v *version) {
+	s.builds.Lock()
+	defer s.builds.Unlock()
+	dir := s.path("images", v.Dir)
+	err := s.buildIn(dir, v)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	done, broken := created, createFailed
+	if i.State == updating {
+		done, broken = updated, updateFailed
+	}
+	v.UpdatedAt = stamp(now())
+	i.UpdatedAt = v.UpdatedAt
+	if err != nil {
+		log.Printf("image %s, version %s: %v", i.Name, v.Version, err)
 		_ = os.RemoveAll(dir) // large, and of no use
-		i.State, i.VersionState, i.StateReason = createFailed, failed, tail(err.Error(), 1000)
+		i.State, v.State, v.StateReason = broken, failed, tail(err.Error(), 1000)
 	} else {
-		i.State, i.VersionState = created, successful
+		i.State, v.State, v.Status = done, successful, active
 	}
 	if err := s.save(); err != nil {
 		log.Print(err)
@@ -251,7 +304,7 @@ func tail(s string, n int) string {
 	return s
 }
 
-func (s *Service) buildIn(dir string, i *image) error {
+func (s *Service) buildIn(dir string, v *version) error {
 	ctx, cancel := context.WithTimeout(s.ctx, buildTimeout)
 	defer cancel()
 	source := filepath.Join(dir, "source")
@@ -259,16 +312,16 @@ func (s *Service) buildIn(dir string, i *image) error {
 		return fmt.Errorf("make the image directory: %w; check the state directory", err)
 	}
 	defer os.RemoveAll(source)
-	if err := fetchArtifact(ctx, s.S3, i.Spec.CodeArtifact.URI, source); err != nil {
+	if err := fetchArtifact(ctx, s.S3, v.Spec.CodeArtifact.URI, source); err != nil {
 		return err
 	}
-	tag := "localhost/lab-compute/" + i.Dir
-	m, err := s.Backend.Boot(ctx, source, dir, tag, i.Spec.EnvironmentVariables, i.Spec.memory())
+	tag := "localhost/lab-compute/" + v.Dir
+	m, err := s.Backend.Boot(ctx, source, dir, tag, v.Spec.EnvironmentVariables, v.Spec.memory())
 	if err != nil {
 		return err
 	}
 	defer m.Stop()
-	if h, on := i.Spec.Hooks.get("ready"); on {
+	if h, on := v.Spec.Hooks.get("ready"); on {
 		err = callUntilReady(ctx, m, h)
 	} else {
 		err = waitForPort(ctx, m)
@@ -280,7 +333,7 @@ func (s *Service) buildIn(dir string, i *image) error {
 		return fmt.Errorf("snapshot the image: %w", err)
 	}
 	m.Stop()
-	if h, on := i.Spec.Hooks.get("validate"); on {
+	if h, on := v.Spec.Hooks.get("validate"); on {
 		return s.validate(ctx, dir, h)
 	}
 	return nil
@@ -419,7 +472,7 @@ func (s *Service) deleteImage(id string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if i.State == creating {
+	if i.building() {
 		return "", conflict("MicroVM image %s is being built; wait for the build to end", i.Name)
 	}
 	for _, v := range s.started {
@@ -433,10 +486,72 @@ func (s *Service) deleteImage(id string) (string, error) {
 		s.images[i.Name] = i
 		return "", err
 	}
-	if err := os.RemoveAll(s.path("images", i.Dir)); err != nil {
-		log.Printf("delete image %s: %v", i.Name, err)
+	for _, v := range i.Versions {
+		if err := os.RemoveAll(s.path("images", v.Dir)); err != nil {
+			log.Printf("delete image %s, version %s: %v", i.Name, v.Version, err)
+		}
 	}
 	return i.Arn, nil
+}
+
+// deleteVersion returns the image's ARN. Deleting a version again succeeds.
+func (s *Service) deleteVersion(id, name string) (string, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	i, err := s.findImage(id)
+	if err != nil {
+		return "", err
+	}
+	v, err := i.version(name)
+	if err != nil {
+		for n := 1; n <= i.Last; n++ {
+			if name == fmt.Sprintf("%d.0", n) {
+				return i.Arn, nil
+			}
+		}
+		return "", err
+	}
+	if v.State == inProgress {
+		return "", conflict("version %s of MicroVM image %s is being built; wait for the build to end", name, i.Name)
+	}
+	for _, m := range s.started {
+		if m.version == v && m.view.State == pending {
+			return "", conflict("a MicroVM is starting from version %s of %s; try again", name, i.Name)
+		}
+	}
+	// As in deleteImage: running microVMs do not need the files.
+	before := i.Versions
+	i.Versions = slices.DeleteFunc(slices.Clone(before), func(o *version) bool { return o == v })
+	if err := s.save(); err != nil {
+		i.Versions = before
+		return "", err
+	}
+	if err := os.RemoveAll(s.path("images", v.Dir)); err != nil {
+		log.Printf("delete image %s, version %s: %v", i.Name, name, err)
+	}
+	return i.Arn, nil
+}
+
+// setStatus allows or blocks new microVMs from a version.
+func (s *Service) setStatus(id, name, status string) (versionDetail, error) {
+	if status != active && status != inactive {
+		return versionDetail{}, invalid("status must be ACTIVE or INACTIVE")
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	i, err := s.findImage(id)
+	if err != nil {
+		return versionDetail{}, err
+	}
+	v, err := i.version(name)
+	if err != nil {
+		return versionDetail{}, err
+	}
+	if v.State != successful {
+		return versionDetail{}, conflict("version %s of MicroVM image %s is %s; only a SUCCESSFUL one has a status to change", name, i.Name, v.State)
+	}
+	v.Status, v.UpdatedAt = status, stamp(now())
+	return i.versionDetail(v), s.save()
 }
 
 func (s *Service) run(r runRequest) (microvmView, error) {
@@ -451,29 +566,38 @@ func (s *Service) run(r runRequest) (microvmView, error) {
 			return v.view, nil
 		}
 		if v.view.State != terminated {
-			used += v.image.Spec.memory()
+			used += v.version.Spec.memory()
 		}
 	}
 	i, err := s.findImage(r.ImageIdentifier)
 	if err != nil {
 		return microvmView{}, err
 	}
-	if r.ImageVersion != "" && r.ImageVersion != i.Version {
-		return microvmView{}, notFound("version %s of MicroVM image %s does not exist", r.ImageVersion, i.Name)
+	if i.State != created && i.State != updated {
+		return microvmView{}, notFound("MicroVM image %s is %s; it must be CREATED or UPDATED; see list-microvm-image-versions for the reason", i.Name, i.State)
 	}
-	if i.State != created {
-		return microvmView{}, notFound("MicroVM image %s is %s, not CREATED; see get-microvm-image-version for the reason", i.Name, i.State)
+	from := i.latest((*version).usable)
+	if r.ImageVersion != "" {
+		if from, err = i.version(r.ImageVersion); err != nil {
+			return microvmView{}, err
+		}
+		if !from.usable() {
+			return microvmView{}, notFound("version %s of MicroVM image %s is %s and %s; it must be SUCCESSFUL and ACTIVE", from.Version, i.Name, from.State, from.Status)
+		}
 	}
-	if used+i.Spec.memory() > s.MaxMemory {
-		return microvmView{}, overQuota("the microVMs would use %d MiB of the %d MiB allowed; terminate some, or raise -max-memory", used+i.Spec.memory(), s.MaxMemory)
+	if from == nil {
+		return microvmView{}, notFound("MicroVM image %s has no active version; activate one with update-microvm-image-version, or update the image", i.Name)
+	}
+	if total := used + from.Spec.memory(); total > s.MaxMemory {
+		return microvmView{}, overQuota("the microVMs would use %d MiB of the %d MiB allowed; terminate some, or raise -max-memory", total, s.MaxMemory)
 	}
 	id := "mvm-" + newID()
 	t := now()
 	v := &instance{
-		image: i, policy: r.IdlePolicy, clientToken: r.ClientToken, startedAt: t, lastTraffic: t,
+		image: i, version: from, policy: r.IdlePolicy, clientToken: r.ClientToken, startedAt: t, lastTraffic: t,
 		view: microvmView{
 			ID: id, State: pending, Endpoint: fmt.Sprintf("%s.%s:%d", id, endpointDomain, s.EndpointPort),
-			ImageArn: i.Arn, ImageVersion: i.Version, ExecutionRoleArn: r.ExecutionRoleArn,
+			ImageArn: i.Arn, ImageVersion: from.Version, ExecutionRoleArn: r.ExecutionRoleArn,
 			IdlePolicy: r.IdlePolicy, MaximumDuration: *r.MaximumDuration, StartedAt: stamp(t), Ingress: r.Ingress,
 		},
 	}
@@ -499,10 +623,10 @@ func (s *Service) start(v *instance, payload string) {
 	err := os.Mkdir(dir, 0o700)
 	var m Machine
 	if err == nil {
-		m, err = s.Backend.Clone(ctx, s.path("images", v.image.Dir), dir)
+		m, err = s.Backend.Clone(ctx, s.path("images", v.version.Dir), dir)
 	}
 	if err == nil {
-		err = callOnce(ctx, m, v.image.Spec.Hooks, "run", map[string]string{"microvmId": v.view.ID, "runHookPayload": payload})
+		err = callOnce(ctx, m, v.version.Spec.Hooks, "run", map[string]string{"microvmId": v.view.ID, "runHookPayload": payload})
 	}
 	if err != nil {
 		if m != nil {
@@ -569,7 +693,7 @@ func (s *Service) terminate(v *instance, reason string) {
 		// Not s.ctx: the hook also runs when lab-compute stops.
 		ctx, cancel := context.WithTimeout(context.Background(), stopTimeout)
 		defer cancel()
-		if err := callOnce(ctx, m, v.image.Spec.Hooks, "terminate", nil); err != nil {
+		if err := callOnce(ctx, m, v.version.Spec.Hooks, "terminate", nil); err != nil {
 			log.Printf("%s: %v", v.view.ID, err)
 		}
 		m.Stop()
@@ -633,7 +757,7 @@ func (s *Service) suspend(v *instance) {
 	s.mu.Unlock()
 	ctx, cancel := context.WithTimeout(s.ctx, startTimeout)
 	defer cancel()
-	if err := callOnce(ctx, m, v.image.Spec.Hooks, "suspend", nil); err != nil {
+	if err := callOnce(ctx, m, v.version.Spec.Hooks, "suspend", nil); err != nil {
 		log.Printf("%s: %v", v.view.ID, err)
 	}
 	err := m.Snapshot(ctx)
@@ -675,7 +799,7 @@ func (s *Service) resume(v *instance) error {
 		log.Printf("%s: resume: %v", v.view.ID, err)
 		return err
 	}
-	if err := callOnce(ctx, m, v.image.Spec.Hooks, "resume", nil); err != nil {
+	if err := callOnce(ctx, m, v.version.Spec.Hooks, "resume", nil); err != nil {
 		m.Stop()
 		log.Printf("%s: %v", v.view.ID, err)
 		return err

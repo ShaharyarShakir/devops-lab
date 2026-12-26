@@ -9,6 +9,7 @@ import (
 	"math"
 	"net/http"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 )
@@ -18,11 +19,18 @@ const (
 	creating     = "CREATING"
 	created      = "CREATED"
 	createFailed = "CREATE_FAILED"
+	updating     = "UPDATING"
+	updated      = "UPDATED"
+	updateFailed = "UPDATE_FAILED"
 	deleting     = "DELETING"
 
 	inProgress = "IN_PROGRESS"
 	successful = "SUCCESSFUL"
 	failed     = "FAILED"
+	deleted    = "DELETED"
+
+	active   = "ACTIVE"
+	inactive = "INACTIVE"
 
 	pending     = "PENDING"
 	running     = "RUNNING"
@@ -223,21 +231,85 @@ func (s *spec) check(arch string, defaultMemory int) error {
 
 func (s *spec) memory() int { return s.Resources[0].MinimumMemoryInMiB }
 
-// image is a microVM image with its single version.
+// image is a microVM image. An update adds a version.
 type image struct {
-	Name         string            `json:"name"`
-	Arn          string            `json:"imageArn"`
-	State        string            `json:"state"`
-	Version      string            `json:"imageVersion"`
-	VersionState string            `json:"versionState"`
-	StateReason  string            `json:"stateReason,omitempty"`
-	CreatedAt    timestamp         `json:"createdAt"`
-	UpdatedAt    timestamp         `json:"updatedAt"`
-	Tags         map[string]string `json:"tags,omitempty"`
-	ClientToken  string            `json:"clientToken,omitempty"`
-	Dir          string            `json:"dir"` // under images/
-	Spec         spec              `json:"spec"`
+	Name      string            `json:"name"`
+	Arn       string            `json:"imageArn"`
+	State     string            `json:"state"`
+	CreatedAt timestamp         `json:"createdAt"`
+	UpdatedAt timestamp         `json:"updatedAt"`
+	Tags      map[string]string `json:"tags,omitempty"`
+	Last      int               `json:"last"`     // number of the newest version ever made
+	Versions  []*version        `json:"versions"` // oldest first
 }
+
+// version is one build of an image. Its configuration never changes.
+type version struct {
+	Version     string    `json:"imageVersion"`
+	State       string    `json:"state"`
+	Status      string    `json:"status"` // whether new microVMs may use it
+	StateReason string    `json:"stateReason,omitempty"`
+	CreatedAt   timestamp `json:"createdAt"`
+	UpdatedAt   timestamp `json:"updatedAt"`
+	ClientToken string    `json:"clientToken,omitempty"`
+	Dir         string    `json:"dir"` // under images/
+	Spec        spec      `json:"spec"`
+}
+
+// storedImage also reads images.json from before images had versions.
+type storedImage struct {
+	image
+	OldVersion string `json:"imageVersion"`
+	OldState   string `json:"versionState"`
+	OldReason  string `json:"stateReason"`
+	OldToken   string `json:"clientToken"`
+	OldDir     string `json:"dir"`
+	OldSpec    spec   `json:"spec"`
+}
+
+func (o *storedImage) current() *image {
+	i := o.image
+	if len(i.Versions) == 0 && o.OldDir != "" {
+		v := &version{Version: o.OldVersion, State: o.OldState, Status: inactive, StateReason: o.OldReason,
+			CreatedAt: i.CreatedAt, UpdatedAt: i.UpdatedAt, ClientToken: o.OldToken, Dir: o.OldDir, Spec: o.OldSpec}
+		if v.State == successful {
+			v.Status = active
+		}
+		i.Last, i.Versions = 1, []*version{v}
+	}
+	return &i
+}
+
+// add starts a new version. AWS does not document how it numbers them.
+func (i *image) add(s spec, clientToken string) *version {
+	i.Last++
+	t := stamp(now())
+	v := &version{Version: fmt.Sprintf("%d.0", i.Last), State: inProgress, Status: inactive, CreatedAt: t, UpdatedAt: t,
+		ClientToken: clientToken, Dir: newID(), Spec: s}
+	i.Versions, i.UpdatedAt = append(i.Versions, v), t
+	return v
+}
+
+func (i *image) version(name string) (*version, error) {
+	for _, v := range i.Versions {
+		if v.Version == name {
+			return v, nil
+		}
+	}
+	return nil, notFound("version %s of MicroVM image %s does not exist; see list-microvm-image-versions", name, i.Name)
+}
+
+// latest returns the newest version that ok accepts, or nil.
+func (i *image) latest(ok func(*version) bool) *version {
+	for _, v := range slices.Backward(i.Versions) {
+		if ok(v) {
+			return v
+		}
+	}
+	return nil
+}
+
+func (v *version) usable() bool { return v.State == successful && v.Status == active }
 
 // imageSummary is what GetMicrovmImage and ListMicrovmImages return.
 type imageSummary struct {
@@ -253,23 +325,27 @@ type imageSummary struct {
 
 func (i *image) summary() imageSummary {
 	s := imageSummary{Arn: i.Arn, Name: i.Name, State: i.State, CreatedAt: i.CreatedAt, UpdatedAt: i.UpdatedAt, Tags: i.Tags}
-	switch i.VersionState {
-	case successful:
-		s.LatestActive = i.Version
-	case failed:
-		s.LatestFailed = i.Version
+	if v := i.latest((*version).usable); v != nil {
+		s.LatestActive = v.Version
+	}
+	if v := i.latest(func(v *version) bool { return v.State == failed }); v != nil {
+		s.LatestFailed = v.Version
 	}
 	return s
 }
 
-// imageDetail is what CreateMicrovmImage returns.
+// imageDetail is what CreateMicrovmImage and UpdateMicrovmImage return.
 type imageDetail struct {
 	imageSummary
 	spec
 	Version string `json:"imageVersion"`
 }
 
-// versionDetail is what GetMicrovmImageVersion returns.
+func (i *image) detail(v *version) imageDetail {
+	return imageDetail{i.summary(), v.Spec, v.Version}
+}
+
+// versionDetail is what the operations on image versions return.
 type versionDetail struct {
 	spec
 	Arn         string            `json:"imageArn"`
@@ -280,6 +356,10 @@ type versionDetail struct {
 	CreatedAt   timestamp         `json:"createdAt"`
 	UpdatedAt   timestamp         `json:"updatedAt"`
 	Tags        map[string]string `json:"tags,omitempty"`
+}
+
+func (i *image) versionDetail(v *version) versionDetail {
+	return versionDetail{v.Spec, i.Arn, v.Version, v.State, v.Status, v.StateReason, v.CreatedAt, v.UpdatedAt, i.Tags}
 }
 
 type idlePolicy struct {
